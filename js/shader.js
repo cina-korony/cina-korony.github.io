@@ -2,11 +2,11 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.modul
 // Спільні uniforms: один обʼєкт на всі матеріали
 export const U={uCam:{value:new T.Vector3()},uSun:{value:new T.Vector3(0,1,0)},uSunC:{value:new T.Vector3()},uAmbS:{value:new T.Vector3()},uAmbG:{value:new T.Vector3()},uZen:{value:new T.Vector3()},uHor:{value:new T.Vector3()},uGlow:{value:new T.Vector3()},
  uTime:{value:0},uNight:{value:0},uFog:{value:1},uMist:{value:1},tNoise:{value:null},tLight:{value:null},tA:{value:null},tB:{value:null},tHeight:{value:null},
- tSh0:{value:null},tSh1:{value:null},uSM0:{value:new T.Matrix4()},uSM1:{value:new T.Matrix4()},uShOn:{value:1},uShR:{value:500},uCloud:{value:.5},uRes:{value:new T.Vector2()},uStorm:{value:0}};
+ tSh0:{value:null},tSh1:{value:null},uSM0:{value:new T.Matrix4()},uSM1:{value:new T.Matrix4()},uShOn:{value:1},uShR:{value:500},uCloud:{value:.5},uRes:{value:new T.Vector2()},uStorm:{value:0},uWet:{value:0},uRain:{value:0},uRb:{value:0},uCov:{value:.5},uWind:{value:new T.Vector2(.35,.2)},uFlash:{value:0},uFlD:{value:new T.Vector3(0,.3,-1)},tCity:{value:null},tCIx:{value:null},uCR:{value:Array.from({length:48},()=>new T.Vector4())},uCN:{value:new Float32Array(48)}};
 export const COMMON=/*glsl*/`
 precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DArray;precision highp sampler2DShadow;
 uniform vec3 uCam,uSun,uSunC,uAmbS,uAmbG,uZen,uHor,uGlow;uniform float uTime,uNight,uFog,uMist,uShOn,uCloud;
-uniform sampler2D tNoise,tLight,tA,tB;
+uniform float uWet;uniform sampler2D tNoise,tLight,tA,tB;
 float sat(float x){return clamp(x,0.,1.);}
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 wuv(vec2 p){return (p+vec2(6400.,4800.))/vec2(12800.,9600.);}
@@ -34,5 +34,10 @@ vec3 lit(vec3 alb,vec3 N,vec3 V,float ao,float sun,float rough,float spec,float 
  if(spec>.001){vec3 h=normalize(uSun+V);float e=mix(120.,6.,rough);c+=uSunC*sun*spec*pow(max(dot(N,h),0.),e)*(e+8.)*.03*sat(nl*4.);float f=pow(1.-sat(dot(N,V)),4.);c+=mix(uHor,uZen,.4)*f*spec*ao*.5;}
  if(trans>0.){float b=pow(sat(dot(-V,uSun)),3.);c+=alb*uSunC*b*sun*trans*1.1;}
  return c;}
+`;
+// земля поселень, 1 м/піксель: r — бруківка, g — плити, b — втоптаний ґрунт, a — гравій/пісок; w0 — чи ми в межах маски
+export const CITY=/*glsl*/`
+uniform sampler2D tCity,tCIx;uniform vec4 uCR[48];uniform float uCN[48];
+vec4 city(vec2 p,vec2 dx,vec2 dy,out float k){k=0.;vec2 q=wuv(p);if(min(q.x,q.y)<0.||max(q.x,q.y)>=1.)return vec4(0.);int id=int(texelFetch(tCIx,ivec2(q*vec2(256.,192.)),0).r*255.+.5);if(id==0)return vec4(0.);vec4 r=uCR[id-1];float n=uCN[id-1];vec2 a=p-r.xy;float e=min(min(a.x,a.y),n-max(a.x,a.y));if(e<1.)return vec4(0.);k=smoothstep(1.,26.,e);vec2 s=1./vec2(textureSize(tCity,0));return textureGrad(tCity,(a+r.zw)*s,dx*s,dy*s);}
 `;
 export function mat(o){return new T.ShaderMaterial({glslVersion:T.GLSL3,...o,uniforms:Object.assign({},U,o.uniforms||{})})}

@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=abbd4c39';import{rng,hash,clamp,lerp,ss}from'./util.js?v=abbd4c39';import{GG}from'./terrain.js?v=abbd4c39';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=0a229524';import{rng,hash,clamp,lerp,ss}from'./util.js?v=0a229524';import{GG}from'./terrain.js?v=0a229524';
 // види: 0 ялина 1 дуб 2 береза 3 клен 4 сосна 5 сухе 6 бамбук 7 сакура 8 кущ 9 верба
 const SP=[{h:19,r:4.6},{h:14,r:6.4},{h:15,r:4.4},{h:12.5,r:5.6},{h:17,r:5.2},{h:10,r:4.6},{h:11.5,r:3.6},{h:8.2,r:5.2},{h:2.3,r:1.8},{h:11.5,r:6.6}];
 const NS=SP.length,CH=400,CW=32,CHh=24;
@@ -74,13 +74,13 @@ export class Trees{
 // трава: пучки стеблин навколо камери. Колір беремо з тих самих полів, що й земля, тому край непомітний
  grass(){const q=this.G.q,G=this.G,or=G.W.sites.find(s=>s.id=='orchid');this.gr=[];if(!q.grass)return;
   const un=o=>({tHeight:U.tHeight,uOr:{value:new T.Vector2(or.x,or.z)},uMean:{value:G.ter.mat.uniforms.uMean.value},...o});
-  const GROUND=/*glsl*/`uniform sampler2D tHeight;uniform float uR,uI;uniform vec2 uOr;uniform vec3 uMean[12];in vec4 iP;
+  const GROUND=CITY+/*glsl*/`uniform sampler2D tHeight;uniform float uR,uI;uniform vec2 uOr;uniform vec3 uMean[12];in vec4 iP;
    float hAt(vec2 p){vec2 q=clamp((p+vec2(6400.,4800.))/6.25-.5,vec2(0.),vec2(2046.99,1534.99));ivec2 i=ivec2(q);vec2 f=q-vec2(i);float a=texelFetch(tHeight,i,0).r,b=texelFetch(tHeight,i+ivec2(1,0),0).r,c=texelFetch(tHeight,i+ivec2(0,1),0).r,d=texelFetch(tHeight,i+ivec2(1,1),0).r;return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
    vec2 spot(){vec2 w=(iP.xy-.5)*2.*uR;return mod(w-uCam.xz+uR,2.*uR)-uR+uCam.xz;}
    // s — висота покриву (0: нічого не росте), gc — колір, cell — квітка чи колос для карток
    void ground(vec2 p,out float h,out vec3 N,out float s,out vec3 gc,out float cell){vec2 uvv=wuv(p);vec4 A=textureLod(tA,uvv,0.),B=textureLod(tB,uvv,0.);h=hAt(p);vec2 nx=A.xy*2.-1.;N=vec3(nx.x,sqrt(max(.05,1.-dot(nx,nx))),nx.y);float sl=1.-N.y;
     vec4 n1=textureLod(tNoise,p/610.,0.),n2=textureLod(tNoise,p/93.,0.),n3=textureLod(tNoise,p/21.,0.);float nan=smoothstep(.25,.4,B.y)*smoothstep(.75,.6,B.y),hin=smoothstep(.75,.9,B.y),r=iP.w;
-    s=(1.-smoothstep(.05,.17,A.w+(n3.g-.5)*.06))*(1.-smoothstep(.13,.21,sl))*smoothstep(1.7,2.6,h)*(1.-smoothstep(300.,390.,h+iP.z*40.));s*=(.34+.40*iP.z)*(1.-.45*A.z)*(.72+.56*n3.r);cell=0.;
+    s=(1.-smoothstep(.05,.17,A.w+(n3.g-.5)*.06))*(1.-smoothstep(.13,.21,sl))*smoothstep(1.7,2.6,h)*(1.-smoothstep(300.,390.,h+iP.z*40.));{float k;vec4 cg=city(p,vec2(0.),vec2(0.),k);s=mix(s,step(1.7,h)*(1.-smoothstep(.13,.21,sl)),k*step(h,300.));s*=1.-smoothstep(.22,.46,max(max(cg.r,cg.g),max(cg.b,cg.a)));}s*=(.34+.40*iP.z)*(1.-.45*A.z)*(.72+.56*n3.r);cell=0.;
     float dry=smoothstep(.38,.66,n1.r*.55+n2.b*.45+(nan-.3)*.12-A.z*.3);vec3 gt=mix(vec3(.58,.65,.72),vec3(.64,.73,.66),nan);gt=mix(gt,vec3(.54,.69,.70),hin);gt*=.80+.42*n2.g;gt=mix(gt,gt*vec3(1.25,1.05,.72),n1.b*.5);gc=mix(uMean[0]*gt,uMean[1]*gt*vec3(1.,.92,.80),dry);gc=mix(gc,uMean[2]*vec3(.8,1.2,.9),smoothstep(.18,.6,A.z+((n2.r+n3.g)*.5-.5)*.35)*.75);
     float tl=smoothstep(.50,.60,n2.g)*step(.42,r)*(1.-A.z);s*=1.+tl*.95;gc=mix(gc,uMean[9]*vec3(.74,.78,.62),tl*.55); // острівці високої сухої трави
     if(r<.10&&B.y>.3)cell=12.;if(r<.07&&B.y<.3)cell=13.;
