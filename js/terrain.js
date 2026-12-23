@@ -1,12 +1,40 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=f95058a7';import{clamp,lerp}from'./util.js?v=f95058a7';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=6627e905';import{clamp,lerp}from'./util.js?v=6627e905';
 export const N=2048,M=1536,C=6.25,GG='1.75'; // GG: яскравість землі відносно дерев і будинків
+// Клапті полів, спільні для землі, трави й посадок (JS-двійник нижче). Великі блоки мають свій напрям і розмір ділянок, межі м'яко вигнуті
+// рисові тераси на схилах півдня: x,z,півосі,висота сходинки. Ті самі зони, що terraces у tools/geo.mjs
+const TER=[[2356,1575,300,260,6],[660,3780,300,180,6],[-1975,3360,340,260,5],[990,2680,260,200,5],[1460,2980,220,220,4]],f1=v=>v.toFixed(2);
+export const inTer=(x,z)=>TER.some(t=>((x-t[0])/t[2])**2+((z-t[1])/t[3])**2<.80);
+export const FIELD=/*glsl*/`
+// t: x — чи тераса, y — рівна сходинка, z — номер клаптя, w — відстань до межі
+vec4 terr(vec2 P,float h){vec2 q;float st=0.;${TER.map(t=>`q=(P-vec2(${f1(t[0])},${f1(t[1])}))*vec2(${(1/t[2]).toFixed(6)},${(1/t[3]).toFixed(6)});if(dot(q,q)<.80)st=${f1(t[4])};`).join('')}if(st<1.)return vec4(0.);
+ float v=h/st,l=floor(v+.5),k=h12(vec2(l,3.3));vec2 u=P/46.+vec2(k,k*7.3),c=floor(u);u-=c;u=min(u,1.-u)*46.;return vec4(1.,smoothstep(.13,.05,abs(v-l)),h12(c+l*3.7),min(u.x,u.y));}
+struct Fd{float r,e,be,b;vec2 q,c;mat2 R;};
+// цілочисельний хеш і координати від середини блоку: відеокарта (32 біти) і JS (64) рахують однаково
+float ih(ivec2 p){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u;h=(h^(h>>13))*1274126177u;return float((h^(h>>16))&65535u)/65536.;}
+Fd fieldAt(vec2 P,float so){Fd f;vec2 w=P+vec2(sin(P.y*.011+1.3)+.5*sin(P.y*.027),sin(P.x*.009+2.1)+.5*sin(P.x*.023+.7))*8.,bs=so>.5?vec2(230.,180.):vec2(340.,250.),b=w/bs;int iy=int(floor(b.y));float sx=.37*float((iy+3000)%3);b.x+=sx;ivec2 bi=ivec2(int(floor(b.x)),iy);vec2 bf=b-vec2(bi),bc=vec2(float(bi.x)+.5-sx,float(iy)+.5)*bs;f.b=ih(bi);float a=f.b*3.1416,k=fract(f.b*7.3),l=fract(f.b*23.7);f.R=mat2(cos(a),-sin(a),sin(a),cos(a));f.q=f.R*(w-bc);
+ vec2 cs=so>.5?vec2(40.+34.*k,20.+16.*l):vec2(74.+76.*k,26.+34.*l),c=floor(f.q/cs),u=f.q/cs-c;f.r=ih(ivec2(c)+bi*17+7);vec2 e=min(u,1.-u)*cs,g=min(bf,1.-bf)*bs;f.e=min(e.x,e.y);f.be=min(g.x,g.y);f.c=(c+.5)*cs*f.R+bc+P-w;return f;}
+`;
+const _h=(x,y)=>{let h=(Math.imul(x,374761393)+Math.imul(y,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))&65535)/65536};
+export function fieldAt(x,z,so){const f=v=>v-Math.floor(v),wx=x+(Math.sin(z*.011+1.3)+.5*Math.sin(z*.027))*8,wz=z+(Math.sin(x*.009+2.1)+.5*Math.sin(x*.023+.7))*8,X=so?230:340,Z=so?180:250,iy=Math.floor(wz/Z),sx=.37*((iy+3000)%3),ix=Math.floor(wx/X+sx),bx=wx/X+sx-ix,by=wz/Z-iy,ox=(ix+.5-sx)*X,oz=(iy+.5)*Z,b=_h(ix,iy),a=b*3.1416,k=f(b*7.3),l=f(b*23.7),c=Math.cos(a),s=Math.sin(a),dx=wx-ox,dz=wz-oz,qx=c*dx+s*dz,qy=-s*dx+c*dz,cx=so?40+34*k:74+76*k,cy=so?20+16*l:26+34*l,ux=Math.floor(qx/cx),uy=Math.floor(qy/cy),px=qx/cx-ux,py=qy/cy-uy,mx=(ux+.5)*cx,my=(uy+.5)*cy;
+ return{r:_h(ux+ix*17+7,uy+iy*17+7),e:Math.min(Math.min(px,1-px)*cx,Math.min(py,1-py)*cy),be:Math.min(Math.min(bx,1-bx)*X,Math.min(by,1-by)*Z),b,a,cx:c*mx-s*my+ox+x-wx,cz:s*mx+c*my+oz+z-wz,qx,qy}}
+// обхід меж великих блоків: fn(x,z,кут,b блоку,південь?,номер). Тут ростуть живоплоти, дерева й стоять кам'яні огорожі
+export function fieldEdges(ter,fn){const un=(a,b)=>{let x=a,z=b;for(let k=0;k<3;k++){const wx=(Math.sin(z*.011+1.3)+.5*Math.sin(z*.027))*8,wz=(Math.sin(x*.009+2.1)+.5*Math.sin(x*.023+.7))*8;x=a-wx;z=b-wz}return[x,z]};
+ const at=(a,b,ang,so)=>{if(Math.max(ter.c(a,b,2),ter.c(a+15,b,2),ter.c(a-15,b,2),ter.c(a,b+15,2),ter.c(a,b-15,2))<.3)return;const[x,z]=un(a,b);if(so&&inTer(x,z))return;if((ter.region(x,z)>0?1:0)!=so||ter.c(x,z,1)>.05)return;const v=ang?un(a+4,b):un(a,b+4);fn(x,z,ang,fieldAt(v[0],v[1],so).b,so,Math.round(a/4)+Math.round(b/4)*7)};
+ for(const so of[0,1]){const X=so?230:340,Z=so?180:250;for(let iy=Math.floor(-4800/Z);iy<=4800/Z;iy++){for(let a=-6300;a<6300;a+=4)at(a,iy*Z,0,so);const m=.37*(((iy%3)+3)%3);for(let ix=Math.floor(-6300/X);ix<=6300/X+1;ix++)for(let b=iy*Z+4;b<iy*Z+Z;b+=4)at((ix-m)*X,b,Math.PI/2,so)}}}
+// Луки: колір трави за землею, вологою й висотою. dry — суха трава, tall — висока, hea — верес
+export const MEADOW=/*glsl*/`
+vec3 meadow(vec4 n1,vec4 n2,vec4 n3,float nan,float hin,float h,float forest,float alp,out float dry,out float tall,out float hea){float est=1.-max(nan,hin);
+ dry=smoothstep(.45,.60,n1.r*.50+n2.b*.42+n3.g*.10+alp*.30+est*.055-hin*.05-forest*.25);tall=smoothstep(.50,.60,n2.g*.8+n3.a*.2)*(1.-forest);hea=est*smoothstep(.50,.62,n1.a*.55+n2.r*.33+n3.b*.12+smoothstep(50.,170.,h)*.10)*smoothstep(22.,60.,h)*(1.-forest);
+ vec3 t=mix(vec3(.60,.60,.58),vec3(.60,.655,.52),nan);t=mix(t,vec3(.48,.66,.62),hin);t*=.78+.46*n2.g;t=mix(t,t*vec3(1.10,.97,.76),n1.b*.42+est*.10);t*=mix(1.,.72+.62*smoothstep(.30,.70,n1.a*.45+n2.r*.55),.65);t=mix(t,t*vec3(.72,.92,.80),smoothstep(.58,.72,n2.a*.7+n3.r*.3)*.7);
+ return mix(t,vec3(.78,.50,.62)*(.75+.5*n3.g),hea*.62);}
+`;
 export class Terrain{
  constructor(D,ga,gn,W,q){this.H=D.H;this.ctl=D.ctl;this.zone=D.zone;this.W=W;
   const g=32,pos=[],ix=[];for(let y=0;y<=g;y++)for(let x=0;x<=g;x++)pos.push(x/g,0,y/g);
   for(let y=0;y<g;y++)for(let x=0;x<g;x++){const i=y*(g+1)+x;(x+y)&1?ix.push(i,i+g+1,i+1,i+1,i+g+1,i+g+2):ix.push(i,i+g+1,i+g+2,i,i+g+2,i+1)}
   // спідниця проти щілин
-  const edge=(f)=>{for(let k=0;k<g;k++){const[a,b]=[f(k),f(k+1)],n=pos.length/3;pos.push(pos[a*3],-1,pos[a*3+2],pos[b*3],-1,pos[b*3+2]);ix.push(a,b,n,b,n+1,n,a,n,b,b,n,n+1)}};
-  edge(k=>k);edge(k=>g*(g+1)+k);edge(k=>k*(g+1));edge(k=>k*(g+1)+g);
+  const edge=(f,o)=>{for(let k=0;k<g;k++){const[a,b]=[f(k),f(k+1)],n=pos.length/3;pos.push(pos[a*3],-1,pos[a*3+2],pos[b*3],-1,pos[b*3+2]);o?ix.push(a,b,n,b,n+1,n):ix.push(a,n,b,b,n,n+1)}};
+  edge(k=>k,1);edge(k=>g*(g+1)+k,0);edge(k=>k*(g+1),0);edge(k=>k*(g+1)+g,1);
   const G=new T.InstancedBufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(pos,3));G.setIndex(ix);
   this.max=1500;this.inst=new T.InstancedBufferAttribute(new Float32Array(this.max*4),4).setUsage(T.DynamicDrawUsage);G.setAttribute('iP',this.inst);this.G=G;
   // квадродерево мін/макс висот
@@ -22,51 +50,63 @@ export class Terrain{
    void main(){float s=iP.z;vec2 g=position.xz;vec2 p=iP.xy+g*s;float R=s*uLod;float d=distance(vec3(p.x,iP.w,p.y),uCam);
     float k=smoothstep(R*1.45,R*1.92,d);vec2 od=fract(g*16.)*2.*(1./32.);p-=od*s*k;
     float h=hAt(p);if(position.y<0.)h-=s*.13+2.;vP=vec3(p.x,h,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
-   fragmentShader:COMMON+SHADOW+LIGHT+CITY+/*glsl*/`
+   fragmentShader:COMMON+SHADOW+LIGHT+CITY+FIELD+MEADOW+/*glsl*/`
    uniform sampler2DArray tGA,tGN;uniform vec3 uMean[12];uniform vec3 uOrch;uniform float uDet,uShR;in vec3 vP;out vec4 o;
    const float GG=${GG};vec3 aA,aN;float aW;vec2 gx,gy;float nearK;
-   void L(int l,float w,vec2 uv,float sc,vec3 tint){if(w<.012)return;vec3 a=uMean[l];vec3 n=vec3(.5,.5,0.);if(nearK>.01){vec2 q=uv*sc;vec3 t=textureGrad(tGA,vec3(q,float(l)),gx*sc,gy*sc).rgb;a=mix(a,t*t,nearK);n=mix(n,textureGrad(tGN,vec3(q,float(l)),gx*sc,gy*sc).rgb,nearK);}aA+=a*tint*w;aN+=(n-.5)*w;aW+=w;}
-   void LM(int l,float w,vec2 uv,float sc,vec3 c){if(w<.012)return;vec3 a=uMean[l],n=vec3(.5,.5,0.);float m=dot(a,vec3(.3,.6,.1));if(nearK>.01){vec3 q=vec3(uv*sc,float(l)),t=textureGrad(tGA,q,gx*sc,gy*sc).rgb;a=mix(a,t*t,nearK);n=mix(n,textureGrad(tGN,q,gx*sc,gy*sc).rgb,nearK);}float k=dot(a,vec3(.3,.6,.1))/m;aA+=mix(vec3(.045,.070,.020),c*.72,smoothstep(.45,1.25,k))*(.50+.50*k)*w;aN+=(n-.5)*w;aW+=w;}
+   void L(int l,float w,vec2 uv,float sc,vec3 tint){if(w<.035)return;w=(w-.035)*1.036;vec3 a=uMean[l];vec3 n=vec3(.5,.5,0.);if(nearK>.01){vec2 q=uv*sc;vec3 t=textureGrad(tGA,vec3(q,float(l)),gx*sc,gy*sc).rgb;a=mix(a,t*t,nearK);n=mix(n,textureGrad(tGN,vec3(q,float(l)),gx*sc,gy*sc).rgb,nearK);}aA+=a*tint*w;aN+=(n-.5)*w;aW+=w;}
+   void LM(int l,float w,vec2 uv,float sc,vec3 c){if(w<.035)return;w=(w-.035)*1.036;vec3 a=uMean[l],n=vec3(.5,.5,0.);float m=dot(a,vec3(.3,.6,.1));if(nearK>.01){vec3 q=vec3(uv*sc,float(l)),t=textureGrad(tGA,q,gx*sc,gy*sc).rgb;a=mix(a,t*t,nearK);n=mix(n,textureGrad(tGN,q,gx*sc,gy*sc).rgb,nearK);}float k=dot(a,vec3(.3,.6,.1))/m;aA+=mix(vec3(.045,.070,.020),c*.72,smoothstep(.45,1.25,k))*(.50+.50*k)*w;aN+=(n-.5)*w;aW+=w;}
    // скеля: колір у спільну суму, а рельєф повертаємо окремо, бо він лежить у площині стіни
-   vec2 LR(float w,vec2 uv,float sc,vec3 tint,float k){if(w<.012)return vec2(0.);vec3 a=uMean[4],q=vec3(uv*sc,4.);vec2 n=vec2(0.);if(k>.01){vec3 t=textureGrad(tGA,q,gx*sc,gy*sc).rgb;a=mix(a,t*t,k);n=(textureGrad(tGN,q,gx*sc,gy*sc).rg-.5)*k;}aA+=a*tint*w;aW+=w;return n*w;}
-   // малюнок скелі вздовж стіни: колони, дрібні тріщини, пласти. hz — горизонталь стіни
-   vec3 strata(float hz,vec2 dh,vec2 dy,float wp){float h=vP.y;vec2 q=vec2(dh.x,dy.x),r=vec2(dh.y,dy.y);
-    return vec3(textureGrad(tNoise,vec2(hz/64.,h/520.),q/vec2(64.,520.),r/vec2(64.,520.)).g,textureGrad(tNoise,vec2(hz/17.,h/170.),q/vec2(17.,170.),r/vec2(17.,170.)).r,textureGrad(tNoise,vec2((h+wp)/70.,hz/900.),q.yx/vec2(45.,900.),r.yx/vec2(45.,900.)).b);}
+   vec2 LR(float w,vec2 uv,float sc,vec3 tint,float k){if(w<.035)return vec2(0.);w=(w-.035)*1.036;vec3 a=uMean[4],q=vec3(uv*sc,4.);vec2 n=vec2(0.);if(k>.01){vec3 t=textureGrad(tGA,q,gx*sc,gy*sc).rgb;a=mix(a,t*t,k);n=(textureGrad(tGN,q,gx*sc,gy*sc).rg-.5)*k;}aA+=a*tint*w;aW+=w;return n*w;}
+   // малюнок скелі вздовж стіни: товсті пласти, тонкі полиці, короткі тріщини. hz — горизонталь стіни, v — висота з нахилом пласта
+   vec3 strata(float hz,float v,vec2 dh,vec2 dy,vec4 sc){vec2 q=vec2(dh.x,dy.x),r=vec2(dh.y,dy.y);
+    return vec3(textureGrad(tNoise,vec2(hz,v)/sc.xy,q/sc.xy,r/sc.xy).r,textureGrad(tNoise,vec2(hz,v)/sc.zw+.37,q/sc.zw,r/sc.zw).g,textureGrad(tNoise,vec2(hz+v*.35,v)/vec2(23.,47.),q/vec2(23.,47.),r/vec2(23.,47.)).b);}
    void main(){vec2 uv=wuv(vP.xz);vec3 dx=dFdx(vP),dy=dFdy(vP);vec4 A=texture(tA,uv),B=texture(tB,uv);vec4 lt4=texture(tLight,uv);vec3 lt=lt4.rgb;float lt2=lt4.a;vec3 V=uCam-vP;float dist=length(V);V/=dist;
+    if(vP.y<-34.){o=vec4(applyFog(vec3(.010,.028,.036)*(uSunC*max(uSun.y,.05)+uAmbS),vP),1.);return;} // дно під непрозорим морем
     vec3 N;N.xz=A.xy*2.-1.;N.y=sqrt(max(1.-dot(N.xz,N.xz),.02));
     vec4 n1=texture(tNoise,vP.xz/610.),n2=texture(tNoise,vP.xz/93.),n3=texture(tNoise,vP.xz/21.);
     float slope=1.-N.y,h=vP.y;float forest=A.z,road=A.w,field=B.w,coast=(B.x-.502)*425.,reg=B.y,wet=B.z;float nan=smoothstep(.25,.4,reg)*smoothstep(.75,.6,reg),hin=smoothstep(.75,.9,reg),est=1.-smoothstep(.1,.3,reg);
     nearK=1.-smoothstep(500.*uDet,1500.*uDet,dist);gx=dx.xz;gy=dy.xz;
     float nn=n2.r*.5+n3.g*.5;
-    float rock=smoothstep(.17,.30,slope+(nn-.5)*.12);float snowL=mix(mix(430.,300.,smoothstep(-1500.,-3600.,vP.z)*est),470.,max(nan,hin*.6));
-    float snow=smoothstep(snowL-50.,snowL+70.,h+(n2.g-.5)*150.)*smoothstep(.52,.26,slope+(n3.r-.5)*.14);
+    float rock=smoothstep(.17,.30,slope+(nn-.5)*.12);float vol=smoothstep(1050.,620.,distance(vP.xz,vec2(3540.,-960.)));float snowL=mix(mix(440.,330.,smoothstep(-1500.,-3600.,vP.z)*est),620.,nan);snowL=mix(snowL,520.,hin);
+    float snow=smoothstep(snowL-50.,snowL+70.,h+(n2.g-.5)*170.+(n3.g-.5)*50.+(.74-lt.r)*210.)*smoothstep(.50,.24,slope+(n3.r-.5)*.20);
     float alp=smoothstep(snowL-260.,snowL-60.,h+(n2.b-.5)*90.);
-    float sand=smoothstep(5.2,1.6,h+(nn-.5)*2.2)*smoothstep(130.,20.,coast)*(1.-rock);sand=max(sand,step(h,.3));
-    float grav=max(alp*.75*(1.-rock),smoothstep(.09,.17,slope+(n3.b-.5)*.1)*(1.-rock)*.65);grav=max(grav,wet*wet*smoothstep(.62,.9,wet+(nn-.5)*.3)*.75);
+    float sand=smoothstep(4.6,1.5,h+(nn-.5)*2.6)*smoothstep(130.,20.,coast)*(1.-rock);sand=max(sand,step(h,.3));float peb=est*smoothstep(.44,.54,n1.r*.7+n2.r*.3);
+    float grav=max(alp*.8*smoothstep(.36,.60,n2.r*.6+n3.g*.4+alp*.12),smoothstep(.10,.19,slope)*smoothstep(.50,.62,n2.g*.62+n3.b*.38+vol*.3)*.85)*(1.-rock);grav=max(grav,smoothstep(.925,.99,wet+(nn-.5)*.10)*.92);
     float inC;vec4 cg=city(vP.xz,dx.xz,dy.xz,inC);road*=1.-inC;vec2 en=vec2(n3.g-.5,texture(tNoise,vP.xz/5.3).r-.5);cg=smoothstep(vec4(.36),vec4(.64),cg+(en.x*.34+en.y*.42));float flg=cg.g,cob=max(smoothstep(.52,.78,road+(n3.g-.5)*.12),max(cg.r,flg)),dirt=max(smoothstep(.12,.36,road+(nn-.5)*.16),cg.b)*(1.-cob),pgr=cg.a*(1.-cob);
+    vec4 tz=vec4(0.);if(field>.02&&nan>.5){tz=terr(vP.xz,h);rock*=1.-.45*tz.x;}
     float w=1.;aA=vec3(0.);aN=vec3(0.);aW=0.;
     float wCob=cob;w-=wCob;float wPg=pgr*w;w-=wPg;float wSnow=snow*w;w-=wSnow;float wDirt=dirt*w;w-=wDirt;float wRock=rock*w;w-=wRock;float wSand=sand*w;w-=wSand;float wGrav=grav*w;w-=wGrav;
-    float wField=smoothstep(.35,.55,field+(n3.r-.5)*.12)*w;float wF=smoothstep(.18,.6,forest+(nn-.5)*.35)*(w-wField);
+    Fd F;float wField=0.;if(tz.x>.5)wField=smoothstep(.25,.55,field)*w;else if(field>.02){F=fieldAt(vP.xz,step(.3,reg));wField=step(.34,textureLod(tB,wuv(F.c),0.).w)*smoothstep(.02,.20,field)*w;}float wF=smoothstep(.18,.6,forest+(nn-.5)*.35)*(w-wField);
     vec2 P=vP.xz;vec3 rN=vec3(0.);
     L(8,wCob*flg,P,.105,mix(vec3(.66,.65,.64),vec3(.74,.69,.62),nan)*(.84+.32*n2.b));L(5,wPg,P,.30,mix(vec3(.84,.80,.72),vec3(1.05,1.02,.98),hin)*(.86+.28*n3.r));L(8,wCob*(1.-flg),P,.22,mix(vec3(.50,.50,.52),vec3(.60,.555,.49),nan)*(.8+.4*n2.b));L(6,wSnow,P,.06,vec3(1.));L(3,wDirt,P,.17,mix(vec3(.62,.66,.74),vec3(.70,.68,.66),nan)*(.82+.36*n2.r));
     // скеля: проекція по домінантній осі
-    if(wRock>.012){vec2 sgx=gx,sgy=gy;float ax=smoothstep(.4,.6,abs(N.x)/(abs(N.x)+abs(N.z)+.001));vec3 rt=mix(vec3(.82,.84,.88),vec3(1.05,.96,.86),nan);rt=mix(rt,vec3(.62,.60,.62),hin);rt*=.78+.5*n2.r;
-     float wp=n1.g*70.+n2.g*14.;vec3 st=vec3(0.);if(ax<.995)st+=strata(vP.x,vec2(dx.x,dy.x),vec2(dx.y,dy.y),wp)*(1.-ax);if(ax>.005)st+=strata(vP.z,vec2(dx.z,dy.z),vec2(dx.y,dy.y),wp)*ax;float stk=st.x,stk2=st.y,bed=st.z;
-     float cr=smoothstep(.30,.62,stk)*.55+smoothstep(.28,.6,stk2)*.45;rt*=vec3(.58,.575,.59)*(.50+.62*cr)*(.70+.62*bed);rt=mix(rt,rt*vec3(1.14,1.0,.84),smoothstep(.4,.7,bed)*.7);rt=mix(rt,vec3(.50,.56,.40)*(.6+.6*n3.g),smoothstep(.52,.70,n2.a*.6+N.y*.45)*.55*(1.-snow)*step(h,420.));
+    if(wRock>.03){vec2 sgx=gx,sgy=gy;float ax=smoothstep(.4,.6,abs(N.x)/(abs(N.x)+abs(N.z)+.001));vec3 rt;
+     float v=vP.y+dot(P,mix(vec2(.10,.06),vec2(-.03,.05),nan))+(n1.g-.5)*34.+(n2.g-.5)*7.;vec4 sc=mix(vec4(430.,62.,120.,15.),vec4(300.,96.,60.,24.),nan);sc=mix(sc,vec4(260.,120.,30.,74.),hin);float sf=smoothstep(1100.,1600.,dist);vec3 st=vec3(0.);if(sf<1.){if(ax<.995)st+=strata(vP.x,v,vec2(dx.x,dy.x),vec2(dx.y,dy.y),sc)*(1.-ax);if(ax>.005)st+=strata(vP.z,v,vec2(dx.z,dy.z),vec2(dx.y,dy.y),sc)*ax;}st=mix(st,vec3(.5),sf);
+     float ffr=smoothstep(180.,900.,dist),pt=smoothstep(.34,.62,n2.b*.6+n3.a*.4);float led=mix(smoothstep(.32,.66,st.y*.62+n3.g*.38),.56,min(.92,.22+.42*ffr+.40*smoothstep(snowL-110.,snowL+30.,h))),ck=smoothstep(.42,.27,st.z)*smoothstep(.62,.40,st.y+st.x*.2),bd=mix(.5,smoothstep(.30,.70,st.x*.7+n2.r*.3),.22+.36*pt);
+     vec3 r0=mix(vec3(.47,.50,.55),vec3(.80,.72,.60),nan),r1=mix(vec3(.66,.66,.66),vec3(.98,.93,.82),nan);r0=mix(r0,mix(vec3(.30,.285,.29),vec3(.17,.180,.205),vol),hin);r1=mix(r1,mix(vec3(.43,.385,.36),vec3(.27,.245,.25),vol),hin);rt=mix(r0,r1,bd)*(.52+.62*led)*(1.-.62*ck)*(.80+.40*n2.r);
+     rt=mix(rt,rt*mix(vec3(1.10,.94,.76),vec3(1.12,.90,.66),nan),smoothstep(.54,.70,n2.b*.6+st.x*.4)*.6);rt=mix(rt,rt*vec3(.52,.53,.55),nan*smoothstep(.50,.66,n3.r*.35+n1.a*.3+st.z*.35)*.55);
+     rt=mix(rt,mix(vec3(.42,.47,.30),vec3(.40,.50,.24),nan)*(.55+.6*n3.g),smoothstep(.53,.68,led*.24+n3.a*.18+n2.a*.20+N.y*.46)*.62*(1.-snow)*smoothstep(snowL-20.,snowL-150.,h)*(1.-vol*.8));
+     rt=mix(rt,vec3(1.75,1.85,2.0),smoothstep(snowL-70.,snowL+90.,h)*smoothstep(.42,.72,led*.16+n3.g*.34+n2.g*.46+(N.y-.5)*.62)*.62);
      float ff=smoothstep(140.,460.,dist),kR=1.-smoothstep(1700.*uDet,4600.*uDet,dist),w1=wRock*(1.-ax),w2=wRock*ax;vec2 g0=vec2(0.),g1=vec2(0.);
      gx=dx.xy;gy=dy.xy;g0+=LR(w1*.45,vP.xy,.024,rt,kR);g0+=LR(w1*.55*(1.-ff),vP.xy,.13,rt,kR);g0+=LR(w1*.55*ff,vP.xy,.0061,rt,kR);
-     gx=dx.zy;gy=dy.zy;g1+=LR(w2*.45,vP.zy,.024,rt,kR);g1+=LR(w2*.55*(1.-ff),vP.zy,.13,rt,kR);g1+=LR(w2*.55*ff,vP.zy,.0061,rt,kR);rN=vec3(g0.x,g0.y+g1.y,g1.x);
+     gx=dx.zy;gy=dy.zy;g1+=LR(w2*.45,vP.zy,.024,rt,kR);g1+=LR(w2*.55*(1.-ff),vP.zy,.13,rt,kR);g1+=LR(w2*.55*ff,vP.zy,.0061,rt,kR);rN=vec3(g0.x,g0.y+g1.y,g1.x);rN.y+=(led-.5)*.20*wRock*kR;
      gx=sgx;gy=sgy;}
-    L(7,wSand,P,.12,mix(vec3(.66,.65,.64),vec3(.84,.80,.74),max(nan,hin)));L(5,wGrav,P,.15,vec3(.72,.70,.68));
-    if(wField>.012){ // клапті полів
-     float a=floor(n1.g*3.)*.55+.3;vec2 q=mat2(cos(a),-sin(a),sin(a),cos(a))*P;vec2 cs=mix(vec2(86.,48.),vec2(54.,34.),nan);vec2 c=floor(q/cs),f=q/cs-c;float r=h12(c+7.);vec2 e=min(f,1.-f)*cs;float bd=smoothstep(1.2,2.6,min(e.x,e.y)+(n3.r-.5)*1.6);
-     float orch=(1.-smoothstep(uOrch.z*.6,uOrch.z,distance(P,uOrch.xy)))*nan;vec2 sg=gx,sh=gy;mat2 R=mat2(cos(a),-sin(a),sin(a),cos(a));gx=R*gx;gy=R*gy;float wf=wField*bd;
-     if(orch>.4){vec3 cc=r<.28?vec3(.36,.085,.24):r<.5?vec3(.42,.21,.35):r<.74?vec3(.19,.085,.33):r<.86?vec3(.42,.34,.36):vec3(.36,.055,.12);cc=mix(cc,cc.brg*vec3(.9,.8,1.),smoothstep(.55,.70,n3.r)*.35);LM(11,wf,q,.14,cc);}
-     else if(nan>.5||hin>.5){if(r<.72)L(11,wf,q,.16,mix(vec3(.75,1.05,.6),vec3(1.3,1.35,.6),fract(r*7.)));else if(r<.86)L(9,wf,q,.16,vec3(.62,.66,.55));else L(10,wf,q,.12,vec3(.75,.72,.7));}
-     else{if(r<.38)L(9,wf,q,.16,vec3(.66,.64,.70)*(.8+.4*fract(r*9.)));else if(r<.55)L(10,wf,q,.12,vec3(1.,1.08,1.2));else if(r<.78)L(11,wf,q,.13,vec3(1.05));else if(r<.87)LM(11,wf,q,.13,vec3(.17,.105,.30));else L(1,wf,q,.16,vec3(1.));}
-     gx=sg;gy=sh;w-=wf;wF=min(wF,w);}
+    vec3 sTint=mix(vec3(.62,.61,.60),mix(vec3(.84,.80,.72),vec3(.60,.58,.56),hin),max(nan,hin))*mix(vec3(1.),vec3(.40,.38,.27),smoothstep(.30,.05,abs(h-1.75-(n2.r-.5)*1.3))*smoothstep(.44,.60,n3.g)*.8);L(7,wSand*(1.-peb),P,.12,sTint);L(5,wSand*peb,P,.24,vec3(.62,.64,.68)*(.8+.4*n3.r));vec3 gT=mix(vec3(.60,.61,.63),vec3(.72,.68,.60),nan);gT=mix(gT,vec3(.34,.32,.33),max(hin*.75,vol));L(5,wGrav,P,.17,gT*(.82+.36*n3.a));
+    float pad=0.,fld=0.;vec2 prow=vec2(0.);if(wField>.012){ // клапті полів
+     if(tz.x>.5){ // тераса: залита сходинка, вузька гребля з трави
+      float r=tz.z,bd=smoothstep(.5,1.5,tz.w+(n3.r-.5)*.8)*tz.y,wf=wField*bd,vr=fract(r*9.);pad=step(r,.74)*bd*smoothstep(.05,.018,slope);fld=pad*smoothstep(.50,.42,r);prow=P.yx;
+      if(r<.74)L(11,wf,P,.16,mix(vec3(.58,.80,.48),vec3(.96,1.02,.52),vr)*(.84+.32*n2.r));else if(r<.88)L(9,wf,P,.16,vec3(.56,.60,.44));else L(11,wf,P,.13,vec3(.62,.74,.48));w-=wf;}else{
+     bool so=reg>.3;vec2 q=F.q;float r=F.r;vec2 sg=gx,sh=gy;gx=F.R*gx;gy=F.R*gy;float ed=(n3.r-.5)*1.9+(n3.g-.5)*1.2,bd=smoothstep(.9,2.6,F.e+ed)*smoothstep(3.6,5.6,F.be+ed),wf=wField*bd,vr=fract(r*9.),ton=(.84+.32*n2.r);
+     float orch=(1.-smoothstep(uOrch.z*.6,uOrch.z,distance(P,uOrch.xy)))*nan;
+     // польова стежка вздовж деяких меж
+     float pth=smoothstep(1.5,.4,abs(F.be-2.1+ed*.4))*step(.45,F.b)*wField*.8;L(3,pth,P,.17,vec3(.66,.64,.62));w-=pth;
+     if(orch>.4){float hb=fract(F.b*5.3)*.72+r*.28;vec3 cc=hb<.30?vec3(.225,.110,.175):hb<.55?vec3(.300,.200,.240):hb<.76?vec3(.165,.120,.215):vec3(.330,.300,.265);cc=mix(cc,vec3(.34,.30,.27),smoothstep(.52,.70,n3.r*.6+n2.b*.4)*.6);cc=mix(cc*1.45,vec3(.10,.125,.05),.10+.42*smoothstep(.52,.34,n3.g*.6+n2.r*.4));LM(11,wf*.86,q,.14,cc*ton);w+=wf*.14;}
+     else if(so){float rs=hin>.5?.62:.70;if(r<rs){pad=smoothstep(.028,.010,slope)*smoothstep(1.2,2.4,F.e+ed*.5);L(11,wf,q,.16,mix(vec3(.62,.86,.50),vec3(1.05,1.10,.52),vr)*ton);prow=q;}else if(r<.84)L(9,wf,q,.16,vec3(.56,.60,.44)*ton);else if(r<.93)L(10,wf,q,.12,vec3(.70,.66,.62));else L(11,wf,q,.13,vec3(.66,.80,.52)*ton);}
+     else{if(r<.18)L(9,wf,q,.15,vec3(.50,.52,.72)*ton);else if(r<.30)L(9,wf,q,.15,vec3(.47,.46,.56)*(.84+.32*vr)*ton);else if(r<.50)L(10,wf,q,.12,vec3(.80,.72,.64)*ton);else if(r<.64)L(11,wf,q,.13,vec3(.74,.66,.60)*ton);else if(r<.660)LM(11,wf,q,.13,vec3(.118,.084,.132)*ton);else if(r<.84){L(1,wf,P,.16,vec3(.70,.66,.60)*ton);}else{L(0,wf,P,.18,vec3(.62,.62,.50)*ton);}
+      }
+     gx=sg;gy=sh;w-=wf;}wF=min(wF,max(w,0.));}
     L(2,wF,P,.13,mix(mix(vec3(1.),vec3(.66,1.35,.85),smoothstep(.42,.62,n2.b*.6+n3.r*.4)*.85),vec3(1.05,1.08,.85),nan*.6));w=max(w-wF,0.);
-    float dry=smoothstep(.38,.66,n1.r*.55+n2.b*.45+alp*.35+(nan-.3)*.12-forest*.3);vec3 gt=mix(vec3(.58,.65,.72),vec3(.64,.73,.66),nan);gt=mix(gt,vec3(.54,.69,.70),hin);gt*=.80+.42*n2.g;gt=mix(gt,gt*vec3(1.25,1.05,.72),n1.b*.5);
+    float dry,tall,hea;vec3 gt=meadow(n1,n2,n3,nan,hin,h,forest,alp,dry,tall,hea);gt=mix(gt,gt*vec3(1.10,1.02,.80),tall*.5)*mix(.90,.62+.76*n3.r*.6+.44*n3.a*.7,.55+.35*smoothstep(80.,400.,dist));
     if(w>.02&&nearK>.01){vec2 g0=gx,g1=gy;mat2 R=mat2(.80,.60,-.60,.80);vec2 q=R*P;gx=R*gx;gy=R*gy;vec3 b=textureGrad(tGA,vec3(q*.043,0.),gx*.043,gy*.043).rgb;gt*=mix(1.,clamp(dot(b*b,vec3(.3,.6,.1))/dot(uMean[0],vec3(.3,.6,.1)),.45,1.8),.55*nearK);gx=g0;gy=g1;}
     L(0,w*(1.-dry),P,.19,gt);L(1,w*dry,P,.17,gt*vec3(1.0,.92,.80));
     vec3 alb=aA/max(aW,.001);vec3 dn=aN/max(aW,.001);
@@ -74,13 +114,13 @@ export class Terrain{
     alb*=(.74+.46*n1.a)*GG;if(nearK<1.)alb*=mix(1.,.62+.76*n3.r*.6+.3*n2.a,(1.-nearK)*(.35+.25*wRock));
     float cover=smoothstep(.12,.6,forest)*(1.-field);vec3 can=mix(vec3(.030,.044,.024),vec3(.052,.068,.024),nan);can=mix(can,vec3(.045,.055,.030),hin);can*=.7+.8*n3.g;
     alb=mix(alb,can,cover*smoothstep(900.,3200.,dist)*.85);
-    alb*=mix(1.,.55,smoothstep(1.3,.2,h)*step(-1.,-h+1.3)*step(-20.,coast));
+    float wetS=smoothstep(1.25,.45,h+(n3.r-.5)*.5)*wSand;alb*=mix(1.,.50,max(wetS,smoothstep(.965,.995,wet)*wGrav*.5));
     N=normalize(vec3(N.x+dn.x*1.5*N.y,N.y,N.z+dn.y*1.5*N.y)+rN*2.3);
     float ao=mix(1.,lt.r,.60)*(1.-.55*cover*smoothstep(60.,240.,dist)-.35*cover);
     float nl=dot(N,uSun);float s=terrSun(vP)*cloudShadow(vP)*shadowAt(vP,N,nl)*(1.-.62*cover*smoothstep(uShR*.75,uShR*1.5,dist));
-    float paddy=(nan+hin)*wField*.5;vec3 c=lit(alb,N,V,ao,s,mix(.75,.35,wSnow),.05+wSnow*.18+wet*.12+paddy*.35+uWet*(.10+.35*(wCob+wDirt*.6)),0.);
+    float mir=pad*wField*max(fld,smoothstep(.45,.75,n2.a*.4+n1.g*.6+.10));if(mir>.01){vec3 Nw=normalize(vec3((n3.r-.5)*.02,1.,(n3.g-.5)*.02));N=normalize(mix(N,Nw,mir*.9));alb=mix(alb,mix(alb*vec3(.55,.52,.42),vec3(.040,.045,.028),fld*.62),mir*.80);}float paddy=0.;vec3 c=lit(alb,N,V,ao,s,mix(.75,.35,wSnow),.05+wSnow*.18+wetS*.5+smoothstep(.95,1.,wet)*wGrav*.35+uWet*(.10+.35*(wCob+wDirt*.6)),0.);
     c+=alb*uSunC*max(uSun.y,.05)*.17*smoothstep(.08,.6,slope)*(1.-s*step(0.,nl))*(1.-uNight); // світло, відбите від землі на стрімкі схили
-    c*=1.-.30*uWet*(1.-wSnow);if(uNight>.02)c+=alb*vec3(1.65,.84,.31)*lt2*uNight*(.45+.9*n3.r);
+    if(mir>.01){vec3 R=reflect(-V,N);R.y=abs(R.y);float F2=.05+.95*pow(1.-max(dot(N,V),0.),4.),rw=smoothstep(.25,.6,abs(sin(prow.y*3.6))+(n3.r-.5)*.5);c=mix(c,skyBase(R)*.92,mir*max(F2,fld*.34)*mix(1.,.55,rw*(1.-smoothstep(120.,500.,dist))));}c*=1.-.30*uWet*(1.-wSnow);if(uNight>.02)c+=alb*vec3(1.65,.84,.31)*lt2*uNight*(.45+.9*n3.r);
     if(vP.y<-.2)c*=exp(vP.y*vec3(.35,.16,.12));
     o=vec4(applyFog(c,vP),1.);}`});
   this.mesh=new T.Mesh(G,this.mat);this.mesh.frustumCulled=false;this.fr=new T.Frustum();this.pm=new T.Matrix4();this.box=new T.Box3()}

@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=f95058a7';import{tiles,bitmap,clamp,lerp,ss}from'./util.js?v=f95058a7';import{RB}from'./rkit.js?v=f95058a7';import{ROOMS}from'./rooms.js?v=f95058a7';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=6627e905';import{tiles,bitmap,clamp,lerp,ss}from'./util.js?v=6627e905';import{RB}from'./rkit.js?v=6627e905';import{ROOMS}from'./rooms.js?v=6627e905';
 // Кімнати всередині будинків. Світло вогню рахується по пікселю, а мʼякі тіні беруться з обʼємної сітки, порахованої при вході;
 // сонце й місяць проходять крізь справжні вікна: плями на підлозі повторюють малюнок вітража
 const ML=12,MW=12;

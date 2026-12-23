@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,LIGHT,SHADOW,mat}from'./shader.js?v=f95058a7';import{MB,L}from'./kit.js?v=f95058a7';import{Rig,Herd,nearShade,sq,PI,TAU}from'./folk.js?v=f95058a7';import{clamp,lerp}from'./util.js?v=f95058a7';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,LIGHT,SHADOW,mat}from'./shader.js?v=6627e905';import{MB,L}from'./kit.js?v=6627e905';import{Rig,Herd,nearShade,sq,PI,TAU}from'./folk.js?v=6627e905';import{clamp,lerp}from'./util.js?v=6627e905';
 // ВОЗИ, КАРЕТИ, ЧОВНИ та дрібна бутафорія людей: збираємо набором MB і вдягаємо в ті самі текстури, що й будинки.
 // b.spin: 1 задня вісь, 2 передня вісь, 3 тканина на вітрі, 4..7 частини, які вмикає екземпляр (вантаж)
 const{sin,cos,max,min,hypot}=Math;const W1=[1,1,1],DK=[.62,.56,.50],OAK=[.80,.66,.52],BLK=[.13,.13,.145],LIN=[1.25,1.18,1.02],IRON=[.42,.42,.45];
