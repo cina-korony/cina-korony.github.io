@@ -32,6 +32,8 @@ float shadowAt(vec3 P,vec3 N,float ndl){if(uShOn<.5)return 1.;
  a=(uSM1*vec4(P+N*.7,1.)).xyz;q=abs(a-.5);float m=max(q.x,q.y);if(m<.49&&a.z<1.)return mix(pcf(tSh1,a-vec3(0,0,.0009),.0007),1.,smoothstep(.40,.49,m));return 1.;}
 `;
 export const LIGHT=/*glsl*/`
+/* жодна фарба не відбиває більше світла, ніж на неї впало: інакше яскраве полотно на сонці світиться, мов лампа. Відтінок не міняється */
+vec3 knee(vec3 a){float m=max(a.r,max(a.g,a.b));return m>.66?a*((.66+.20*(1.-exp(-(m-.66)/.20)))/m):a;}
 vec3 lit(vec3 alb,vec3 N,vec3 V,float ao,float sun,float rough,float spec,float trans){
  float nl=dot(N,uSun);float d=max(nl,0.);d=mix(d,sat(nl*.5+.5)*.8,trans);
  float up=N.y*.5+.5;vec3 amb=mix(uAmbG,uAmbS,up);amb+=uGlow*.10*sat(dot(N,normalize(vec3(uSun.x,.1,uSun.z))));

@@ -1,4 +1,4 @@
-import{U}from'./shader.js?v=7a5da308';import{clamp,ss,lerp,grab}from'./util.js?v=7a5da308';
+import{U}from'./shader.js?v=2d2ab963';import{clamp,ss,lerp,grab}from'./util.js?v=2d2ab963';
 // Звук світу: записані петлі (вітер, прибій, дощ, люд…), окремі голоси (птахи, дзвони, кузня…) і чотири музичні теми.
 // Усе розкодовується один раз; грає лише те, що справді чути в цьому місці.
 const D='data/',rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
