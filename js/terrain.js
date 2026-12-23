@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=45db2554';import{clamp,lerp,ss}from'./util.js?v=45db2554';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=9cb16c5a';import{clamp,lerp,ss}from'./util.js?v=9cb16c5a';
 export const N=2048,M=1536,C=6.25,GG='1.75'; // GG: яскравість землі відносно дерев і будинків
 // Клапті полів, спільні для землі, трави й посадок (JS-двійник нижче). Великі блоки мають свій напрям і розмір ділянок, межі м'яко вигнуті
 // рисові тераси на схилах півдня: x,z,півосі,висота сходинки. Ті самі зони, що terraces у tools/geo.mjs

@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=45db2554';import{clamp,lerp,ss}from'./util.js?v=45db2554';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=9cb16c5a';import{clamp,lerp,ss}from'./util.js?v=9cb16c5a';
 // Погода. s — поточний стан, до цілі йде плавно. Книжка: північ — тумани, мряка, нічні зливи, гроза над селом; південь — сонце й спека; схід — ранкова імла
 const P={clear:{cov:.34,gloom:0,fog:.9,mist:.8,rain:0,wind:.32,storm:0},part:{cov:.455,gloom:.06,fog:1,mist:1,rain:0,wind:.42,storm:0},grey:{cov:.80,gloom:.46,fog:1.35,mist:1.35,rain:0,wind:.5,storm:0},fog:{cov:.68,gloom:.34,fog:2.3,mist:3.6,rain:0,wind:.12,storm:0},drizzle:{cov:.84,gloom:.52,fog:1.7,mist:1.9,rain:.34,wind:.4,storm:0},rain:{cov:.94,gloom:.66,fog:1.9,mist:1.8,rain:.8,wind:.62,storm:.1},storm:{cov:1.02,gloom:.84,fog:1.75,mist:1.5,rain:1,wind:1.1,storm:1}};
 const MN=4.2; // у скільки разів туман над двором Міри густіший за сільський: за 10–15 м мають тонути квіти й паркан

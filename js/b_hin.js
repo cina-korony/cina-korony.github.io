@@ -1,4 +1,4 @@
-import{L,TS,MB,W1,DK,DK2,GOLD,F,flag,hang,lathe,prism,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=45db2554';import{tube,ball}from'./b_nan.js?v=45db2554';import{rng,lerp,clamp}from'./util.js?v=45db2554';
+import{L,TS,MB,W1,DK,DK2,GOLD,F,flag,hang,lathe,prism,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=9cb16c5a';import{tube,ball}from'./b_nan.js?v=9cb16c5a';import{rng,lerp,clamp}from'./util.js?v=9cb16c5a';
 // ХІНОМОРІ. Тони: черепиця, білий тиньк, обпалені дошки, світле дерево, вохра, камінь, мох, кіновар, полотно
 export const JT=[.64,.70,.80],JD=[.52,.57,.66],WP=[1.20,1.30,1.44],BD=[.50,.45,.43],WB=[.80,.66,.56],WL=[1.02,.88,.74],OC=[1.08,1.02,.88],SG=[.84,.88,.93],SM=[.70,.80,.70],VR=[1.02,1.08,.82],IN=[.26,.36,.62],PE=[1.2,.56,.28],WC=[1.2,1.18,1.1],TT=[.80,.74,.66],BK=[.62,.52,.46],PT=[1.3,1.28,1.2];
 const mu=(t,k)=>t.map(v=>v*k),PI=Math.PI,H2=PI/2,QS=L.PL,GS=[.60,.67,.76],GM=[.54,.62,.63];

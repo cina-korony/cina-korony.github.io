@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=45db2554';import{raven}from'./raven.js?v=45db2554';import{clamp,lerp,ss}from'./util.js?v=45db2554';import{PLACES}from'./places.js?v=45db2554';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=9cb16c5a';import{raven}from'./raven.js?v=9cb16c5a';import{clamp,lerp,ss}from'./util.js?v=9cb16c5a';import{PLACES}from'./places.js?v=9cb16c5a';
 const SP=[16,52,165],TAU=Math.PI*2;
 const fwdOf=(y,p,o)=>o.set(-Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p));
 const dA=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
@@ -51,5 +51,5 @@ export class Fly{
   const want=clamp(1.1-this.speed/40+Math.max(0,v.y)/14,.0,1);const gust=Math.max(0,Math.sin(U.uTime.value*.42)-.55)*1.6;this.fl+=((this.speed<3?.85:Math.max(want,gust))-this.fl)*(1-Math.exp(-dt*2));this.ph+=dt*lerp(5,15,this.fl);const F=this.rv.F,s=Math.sin(this.ph);F.set(lerp(.16,s*.78+.12,ss(.05,.45,this.fl)),lerp(-.10,Math.sin(this.ph-1.0)*.55-.10,ss(.05,.45,this.fl)),clamp(this.speed/90,0,1));this.rv.G.set(-this.bank*.55,-clamp(dA(this.head,this.yaw),-.8,.8)*.7,0);
   b.position.copy(this.pos);b.position.y+=ss(.05,.45,this.fl)*-s*.05;b.rotation.set(this.climb+ (this.speed<3?.22:0),this.head,this.bank*.75);
   const hk=1+clamp((this.pos.y-this.gnd(this.pos.x,this.pos.z)-50)/150)*1.4;b.scale.setScalar(1.25*hk);b.updateMatrix();this.rv.shade.matrix.copy(b.matrix);this.rv.shade.matrixWorldNeedsUpdate=true;const D=(3.5+sf*3.2)*hk;const tg=this.t1.copy(this.pos);tg.y+=.72*hk;let d=D;const c=this.q;for(let i=0;i<7;i++){c.copy(tg).addScaledVector(f,-d);const y0=c.y;let bad=c.y<this.gnd(c.x,c.z)+.45;if(!bad){this.t2.copy(c);bad=G.town.push(this.t2,.35)}if(!bad)break;d*=.72}
-  this.dist=this.snap?d:lerp(this.dist,d,1-Math.exp(-dt*(d<this.dist?16:3)));this.snap=false;c.copy(tg).addScaledVector(f,-this.dist);c.y=Math.max(c.y,this.gnd(c.x,c.z)+.4);cam.position.copy(c);cam.updateProjectionMatrix()}
+  this.dist=this.snap?d:lerp(this.dist,d,1-Math.exp(-dt*(d<this.dist?16:3)));this.snap=false;c.copy(tg).addScaledVector(f,-this.dist);c.y=Math.max(c.y,this.gnd(c.x,c.z)+.4);cam.position.copy(c);if(this.dist<1.55*hk)b.visible=false;/* у тісному кутку ворон не затуляє весь екран */cam.updateProjectionMatrix()}
 }

@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=45db2554';import{rng,hash,clamp}from'./util.js?v=45db2554';import{fieldEdges}from'./terrain.js?v=45db2554';import{falls}from'./water.js?v=45db2554';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=9cb16c5a';import{rng,hash,clamp}from'./util.js?v=9cb16c5a';import{fieldEdges}from'./terrain.js?v=9cb16c5a';import{falls}from'./water.js?v=9cb16c5a';
 // Валуни: сітка, прив'язана до світу, їде за камерою; місце і розмір вирішує шейдер.
 // Окремо стоять нерухомі речі: брили в порогах, морські скелі, кам'яні огорожі, водяний пил
 const HAT=`float hAt(vec2 p){vec2 q=clamp((p+vec2(6400.,4800.))/6.25-.5,vec2(0.),vec2(2046.99,1534.99));ivec2 i=ivec2(q);vec2 f=q-vec2(i);float a=texelFetch(tHeight,i,0).r,b=texelFetch(tHeight,i+ivec2(1,0),0).r,c=texelFetch(tHeight,i+ivec2(0,1),0).r,d=texelFetch(tHeight,i+ivec2(1,1),0).r;return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}`;

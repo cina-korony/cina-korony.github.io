@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=45db2554';import{CLD}from'./clouds.js?v=45db2554';import{lerp,clamp,ss}from'./util.js?v=45db2554';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=9cb16c5a';import{CLD}from'./clouds.js?v=9cb16c5a';import{lerp,clamp,ss}from'./util.js?v=9cb16c5a';
 // ключі: [висота сонця, зеніт, горизонт, світло, ambient зверху, знизу, сяйво]
 const K=[
  [-.35,[.008,.015,.036],[.020,.036,.064],[.27,.37,.57],[.050,.073,.122],[.020,.024,.031],[.010,.014,.022]],
