@@ -1,4 +1,4 @@
-import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,frill,lamp,goods,barrel,crate,sack,hearse}from'./kit.js?v=a245c8ed';import{grapes}from'./b_est.js?v=a245c8ed';import{rng,lerp,clamp}from'./util.js?v=a245c8ed';
+import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,frill,lamp,goods,barrel,crate,sack,hearse,sheet}from'./kit.js?v=45db2554';import{grapes}from'./b_est.js?v=45db2554';import{rng,lerp,clamp}from'./util.js?v=45db2554';
 // СТОЛИЦЯ: замок Кідреїв і Нижнє місто. Два шари: старий італійський (теплий камінь, тиньк, теракота) і темна північна готика Кідреїв поверх нього
 const P2=Math.PI/2,WA=[1.13,1.02,.85],OC=[1.10,.98,.78],RO=[1.08,.90,.82],TE=[1.05,.81,.67],CR=[1.18,1.12,.98],MA=[1.30,1.29,1.24],IR=[.40,.40,.44],SD=[.74,.77,.90],PCC=[.24,.23,.25],BLK=[.17,.16,.17],GRN=[.50,.72,.56],BLU=[.52,.66,.82],BRN=[.78,.60,.48],LF=[.50,.88,.52],OAK=[.62,.54,.50];
 // ---- отвори
@@ -294,7 +294,7 @@ k_ros:b=>{const R=rng(23),n=b.lod?1:b.fine?6:4;for(let k=0;k<n;k++){const a=k*2.
  // постова буда
  k_post2:b=>{b.box(0,-.4,-.3,1.5,2.9,.12,L.WD,DK2);for(const e of[-1,1])b.box(e*.72,-.4,.1,.1,2.9,.8,L.WD,DK2);b.hip(0,2.5,.1,1.6,1.1,1,.25,L.SL,SD);if(!b.lod){b.beam([1.1,-.2,.5],[1.1,2.7,.5],.06);b.cyl(1.1,2.6,.5,.1,.01,.5,4,L.MT,GR,{nt:1})}},
  // білизна
- k_lau:b=>{for(const e of[-1,1])b.box(e*3,-.5,0,.14,2.9,.14,L.BM);const T=[WH,[1.1,1.05,.9],[.7,.8,1.05],WH,[1.1,.75,.65],WH];rope(b,[-3,2.3,0],[3,2.3,0],.18,8,.04,L.BM,DK,(p,u,i)=>{if(b.lod||i>6)return;const s=b.spin;b.spin=4;const w=.6,h=.8+(i%3)*.25;b.poly([[p[0]-w/2-.2,p[1]-h,0],[p[0]+w/2-.2,p[1]-h,0],[p[0]+w/2-.2,p[1],0],[p[0]-w/2-.2,p[1],0]],L.CT,T[i%6],[[0,0],[1,0],[1,1],[0,1]]);b.spin=s});if(b.lod)b.q(0,1.3,0,4.6,.9,L.CT,WH)},
+ k_lau:b=>{for(const e of[-1,1])b.box(e*3,-.5,0,.14,2.9,.14,L.BM);const T=[WH,[1.1,1.05,.9],[.7,.8,1.05],WH,[1.1,.75,.65],WH];rope(b,[-3,2.3,0],[3,2.3,0],.18,8,.04,L.BM,DK,(p,u,i)=>{if(b.lod||i>6)return;sheet(b,p[0]-.2,p[1],0,.6,.8+(i%3)*.25,T[i%6],i)});if(b.lod)b.q(0,1.3,0,4.6,.9,L.CT,WH)},
  // псарня
  k_ken:b=>{for(let k=0;k<3;k++){b.push(-2+k*2,0,0);b.box(0,-.4,0,1.5,1.5,1.7,L.WD,DK2);b.gable(0,1.1,0,1.5,1.7,.7,.15,L.SW);b.push(0,0,.86);rp(b,0,.05,.02,.75,.9,L.BM,BLK);b.pop();if(b.fine){b.beam([.5,.1,1],[.9,.05,1.9],.04,L.MT,IR);b.cyl(-.5,0,1.5,.2,.24,.12,6,L.MT)}b.pop()}},
  // могили: плити й хрести
@@ -345,7 +345,7 @@ k_ros:b=>{const R=rng(23),n=b.lod?1:b.fine?6:4;for(let k=0;k<n;k++){const a=k*2.
  // арка-перемичка між будинками над провулком (уздовж x — поперек вулиці)
  k_arch:b=>{for(const e of[0,Math.PI]){b.push(0,0,0,e);span(b,0,0,.75,4.8,2.6,4.6,5.6,L.ST,WA,{r:1,th:e?0:1.5,n:4});b.pop()}for(const e of[-1,1])b.box(e*2.7,-2,0,.8,7.6,1.5,L.ST,WA,{nt:1});b.box(0,5.6,0,6.2,2.5,1.9,L.PL,OC,{nt:1});rx(b,0,8.1,0,6.4,1.9,.8,.25,L.CL,W1,L.PL,OC);for(const e of[0,Math.PI]){b.push(0,0,0,e);b.push(0,0,.95);iw(b,0,6.1,0,.95,1.3,GRN,e?1:0);b.pop();b.pop()}if(b.fine)lamp(b,0,4.5,0,1.1)},
  // білизна над провулком
- k_ll:b=>{const T=[WH,[1.1,1.0,.8],[.7,.82,1.08],WH,[1.12,.72,.62],WH];rope(b,[-2.9,6.2,0],[2.9,6.5,0],.28,7,.04,L.BM,DK,(p,u,i)=>{if(b.lod||i>6)return;const s=b.spin;b.spin=4;const w=.62,h=.8+(i%3)*.3;if(!b.lod||i%2)b.poly([[p[0]-w-.1,p[1]-h,0],[p[0]-.1,p[1]-h,0],[p[0]-.1,p[1],0],[p[0]-w-.1,p[1],0]],L.CT,T[i%6],[[0,0],[1,0],[1,1],[0,1]]);b.spin=s})},
+ k_ll:b=>{const T=[WH,[1.1,1.0,.8],[.7,.82,1.08],WH,[1.12,.72,.62],WH];rope(b,[-2.9,6.2,0],[2.9,6.5,0],.28,7,.04,L.BM,DK,(p,u,i)=>{if(b.lod||i>6)return;sheet(b,p[0]-.41,p[1],0,.62,.8+(i%3)*.3,T[i%6],i)})},
  // ліхтар на кам'яній тумбі
  k_lam:b=>{b.box(0,-.6,0,.55,1.1,.55,L.ST,WA,{tp:.06});b.cyl(0,.5,0,.07,.05,2.9,b.lod?4:6,L.MT,DK,{nt:1});b.cyl(0,3.3,0,.15,.23,.5,b.lod?4:6,L.LM,W1,{nt:1});b.cone(0,3.8,0,.34,.35,6,L.MT,DK);if(b.fine)b.beam([-.35,3,0],[.35,3,0],.05,L.MT,DK)},
  // ятка зі смугастим напином
@@ -372,7 +372,7 @@ k_ros:b=>{const R=rng(23),n=b.lod?1:b.fine?6:4;for(let k=0;k<n;k++){const a=k*2.
  // шибениця на пагорбі
  k_gal:b=>{for(const e of[-1,1])b.box(e*2.2,-1.5,0,.34,6.3,.34,L.BM,DK2);b.box(0,4.5,0,5.4,.32,.32,L.BM,DK2);b.box(0,-.6,0,5.2,1.6,2.8,L.WD,DK2);if(!b.lod){for(const e of[-1,1])b.beam([e*2.2,3.5,0],[e*1.2,4.5,0],.2,L.BM,DK2);for(const x of[-.9,.9]){b.beam([x,4.5,0],[x,3.2,0],.06,L.TH);b.cyl(x,2.85,0,.18,.18,.36,6,L.TH,W1,{nt:1})}steps(b,3.4,0,-.9,1.2,1,1.8,3,L.WD,DK2)}},
  // пральня на березі: поміст, корита, навіс, білизна (+z до води)
- k_wsh:b=>{b.box(0,-3,1,9,3.3,7,L.RU,WA,{top:L.PV});steps(b,0,-.9,4.5,6,1.2,2,4);for(const x of[-4,0,4])for(const z of[-1.8,2.6])b.box(x,.3,z,.28,2.9,.28,L.BM);rx(b,0,3.2,.4,9.4,5.4,2.4,.6,L.SW,W1,L.WD,DK2);if(!b.lod){b.box(0,.3,.6,7,.75,1.5,L.ST,WA);b.box(0,1.02,.6,6.4,.05,1,L.MT,[.22,.34,.38]);rope(b,[-4,2.5,2.6],[4,2.5,2.6],.15,6,.04,L.BM,DK,(p,u,i)=>{if(i<6)b.poly([[p[0]-.4,p[1]-1.1,p[2]],[p[0]+.4,p[1]-1.1,p[2]],[p[0]+.4,p[1],p[2]],[p[0]-.4,p[1],p[2]]],L.CT,i%2?WH:[.8,.9,1.1])})}if(b.fine){barrel(b,3.6,.3,-.9,.8);lathe(b,-3.6,.3,-.9,[[.34,0],[.44,.4]],8,L.TH);lathe(b,-2.7,.3,-1.1,[[.34,0],[.44,.4]],8,L.TH)}},
+ k_wsh:b=>{b.box(0,-3,1,9,3.3,7,L.RU,WA,{top:L.PV});steps(b,0,-.9,4.5,6,1.2,2,4);for(const x of[-4,0,4])for(const z of[-1.8,2.6])b.box(x,.3,z,.28,2.9,.28,L.BM);rx(b,0,3.2,.4,9.4,5.4,2.4,.6,L.SW,W1,L.WD,DK2);if(!b.lod){b.box(0,.3,.6,7,.75,1.5,L.ST,WA);b.box(0,1.02,.6,6.4,.05,1,L.MT,[.22,.34,.38]);rope(b,[-4,2.5,2.6],[4,2.5,2.6],.15,6,.04,L.BM,DK,(p,u,i)=>{if(i<6)sheet(b,p[0],p[1],p[2],.8,1.1,i%2?WH:[.8,.9,1.1],i)})}if(b.fine){barrel(b,3.6,.3,-.9,.8);lathe(b,-3.6,.3,-.9,[[.34,0],[.44,.4]],8,L.TH);lathe(b,-2.7,.3,-1.1,[[.34,0],[.44,.4]],8,L.TH)}},
  // кладовище: ґрати, ангел, хрести
  k_cem:b=>{T_K.k_grv(b);if(!b.lod){b.push(0,0,3.6);for(let k=0;k<(b.fine?18:8);k++)b.box(-4.4+k*8.8/(b.fine?17:7),-.2,0,.06,1.35,.06,L.MT,IR);b.box(0,1,0,9,.06,.06,L.MT,IR);b.pop()}},
  // ---- мур міста (імена wall_/tow_/gate_ лишились)

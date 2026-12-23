@@ -1,4 +1,4 @@
-import{L,TS,W1,DK,DK2,GOLD,WH,F,hang,flag,lathe,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=a245c8ed';import{rng,lerp,hash}from'./util.js?v=a245c8ed';import{tail}from'./b_nan.js?v=a245c8ed';
+import{L,TS,W1,DK,DK2,GOLD,WH,F,hang,flag,lathe,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack,sheet}from'./kit.js?v=45db2554';import{rng,lerp,hash}from'./util.js?v=45db2554';import{tail}from'./b_nan.js?v=45db2554';
 // ЕСТРАВЕЛЬ ДО ПОДІЙ (зі слів авторки: замок звався інакше, усе було в італійському стилі).
 // PAST: назва типу → модель, що замінює теперішню на тому самому місці (null — нічого там не стояло).
 // CASTLE_PAST: частини старого замку, той самий запис, що в CASTLE. ADD: додаткові об'єкти [тип,x,y,z,rot,sx,sy].
@@ -52,7 +52,7 @@ const lmp=(b,x,y,z,s=1)=>{if(b.lod)return b;b.beam([x,y+.2,z],[x,y+.2,z+.6],.06,
 // плетиво квітучої бугенвілії/гліцинії на стіні +z
 const bou=(b,x,y,z,w,h,s=1,t=BOU)=>{if(b.lod)return b;const R=rng(s*7+1|0);ivy(b,x,y,z,w,h,R,LF);const n=b.fine?9:3;for(let k=0;k<n;k++){const X=x+(R()-.5)*w*.8,Y=y+h*(.35+.6*R()),q=b.fine?.34:.6;b.poly([[X-q,Y-.2,z+.3],[X+q,Y-.1,z+.3],[X+q*.7,Y+q*1.1,z+.22],[X-q*.6,Y+q,z+.22]],L.HD,t)}return b};
 // мотузка з білизною між (x0) і (x1) перед стіною
-const wash=(b,x0,x1,y,z,k=0)=>{if(!b.fine)return b;const T=[WH,[1.1,.7,.6],WH,[.7,.86,1.1],[1.2,1.05,.7]];return rope(b,[x0,y,z],[x1,y,z],.1,5,.03,L.BM,DK,(p,u,i)=>{if(i>4)return;const s=b.spin;b.spin=4;const w=.26,h=.55+((i+k)%3)*.2;b.poly([[p[0]-w,p[1]-h,z],[p[0]+w,p[1]-h,z],[p[0]+w,p[1],z],[p[0]-w,p[1],z]],L.CT,T[(i+k)%5],[[0,0],[1,0],[1,1],[0,1]]);b.spin=s})};
+const wash=(b,x0,x1,y,z,k=0)=>{if(!b.fine)return b;const T=[WH,[1.1,.7,.6],WH,[.7,.86,1.1],[1.2,1.05,.7]];return rope(b,[x0,y,z],[x1,y,z],.1,5,.03,L.BM,DK,(p,u,i)=>{if(i>4)return;sheet(b,p[0],p[1],z,.52,.55+((i+k)%3)*.2,T[(i+k)%5],i+k)})};
 // круглий купол/півкупол із черепиці; s — граней
 const dome=(b,x,y,z,r,h,s,t=TL,l=L.CL)=>lathe(b,x,y,z,[[r*1.05,-.1],[r,h*.10],[r*.93,h*.34],[r*.77,h*.60],[r*.52,h*.82],[r*.2,h*.97],[.02,h]],s,l,t);
 // балкон: плита на кронштейнах, ковані поручні, вазони

@@ -1,4 +1,4 @@
-import{Rig,Herd,PI,TAU,sq,bit}from'./folk.js?v=a245c8ed';import{U}from'./shader.js?v=a245c8ed';import{clamp,lerp,ss}from'./util.js?v=a245c8ed';
+import{Rig,Herd,PI,TAU,sq,bit}from'./folk.js?v=45db2554';import{U}from'./shader.js?v=45db2554';import{clamp,lerp,ss}from'./util.js?v=45db2554';
 // ЗВІРІ Й ПТАХИ. Один збирач чотириногих і один збирач птахів, кожен вид — рядок чисел. Кістяк: 0 тулуб 1 шия 2 голова 3/4 передня ліва 5/6 передня права 7/8 задня ліва 9/10 задня права 11 хвіст
 const{sin,cos,abs,max,min,hypot,atan2,acos,floor}=Math;const hump=(t,a,b,e=.25)=>ss(a,a+(b-a)*e,t)*(1-ss(b-(b-a)*e,b,t)),S=(t,k=1,f=0)=>sin((t*k+f)*TAU);
 // hb висота осі тулуба, L довжина, bw/bh пів ширини й пів висоти, nk шия, na її кут, hd голова, ha її нахил, lr товщина ноги, tl хвіст, fear — з якої відстані лякається, sp — швидкість ходи й бігу

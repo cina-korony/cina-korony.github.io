@@ -1,10 +1,10 @@
-import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=a245c8ed';import{tube,ball}from'./b_nan.js?v=a245c8ed';import{rng,lerp,clamp}from'./util.js?v=a245c8ed';
+import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack,sheet}from'./kit.js?v=45db2554';import{tube,ball}from'./b_nan.js?v=45db2554';import{rng,lerp,clamp}from'./util.js?v=45db2554';
 // ЕСТРАВЕЛ: усе, крім столиці. Тони множаться в квадраті: 1.2 помітно світліше, .8 помітно темніше
 const HPI=Math.PI/2;
 // грона винограду: зблизька ягідки, далі — одна гостра кеглинка
 export const grapes=(b,n,at,R)=>{for(let k=0;k<n;k++){const[x,y,z]=at(k),c=[[.46,.26,.50],[.38,.24,.52],[.54,.30,.46]][k%3];if(!b.fine){b.cyl(x,y-.24,z,.02,.09,.24,5,L.CT,c);continue}for(const[d,h,q]of[[-.045,0,.02],[.045,-.01,.025],[0,.01,-.03],[-.025,-.075,.03],[.03,-.08,0],[0,-.145,.015]])ball(b,x+d,y+h,z+q,.05,L.PL,c.map(v=>v*(.9+.25*R())),1.05,5)}};
 const SCK=[.74,.62,.45];
-const OCH=[1.14,.95,.70],ROS=[1.12,.88,.80],TRC=[1.06,.86,.74],LIM=[1.14,1.13,1.08],LOG=[1.46,1.36,1.24],LOGD=[1.02,.97,.92],OLD=[.90,.87,.84],BURN=[.36,.34,.33],SOOT=[.60,.57,.54],TIL=[.98,.94,.90],TILO=[.88,.88,.84],BLU=[.66,.86,1.06],GRN=[.66,.92,.66],RDS=[1.18,.62,.52],YEL=[1.3,1.1,.62],IRON=[.42,.42,.45],SOIL=[.52,.40,.30],DARK=[.20,.19,.19],LINEN=[1.28,1.25,1.16],FROCK=[.62,.72,1],LAV=[.95,.95,.95],FADE=[1.35,1.05,.80],IT=[1.02,.98,.90];
+const OCH=[1.14,.95,.70],ROS=[1.12,.88,.80],TRC=[1.06,.86,.74],LIM=[1.14,1.13,1.08],LOG=[1.46,1.36,1.24],LOGD=[1.02,.97,.92],OLD=[.90,.87,.84],BURN=[.36,.34,.33],SOOT=[.60,.57,.54],TIL=[.98,.94,.90],TILO=[.88,.88,.84],BLU=[.66,.86,1.06],GRN=[.66,.92,.66],RDS=[1.18,.62,.52],YEL=[1.3,1.1,.62],IRON=[.42,.42,.45],SOIL=[.52,.40,.30],DARK=[.20,.19,.19],LINEN=[1.10,1.04,.93],FROCK=[.62,.72,1],LAV=[.95,.95,.95],FADE=[1.35,1.05,.80],IT=[1.02,.98,.90];
 const HIT=(b,x,y,z,w,h,d)=>{if(!b.lod)return;const[c,k,,,,q]=b.t,P=b.tr([x,y,z]);b.col.push([P[0],P[1],P[2],c,k,w*q/2,h*q,d*q/2])};
 // прямокутник із текстурою, повернутою вздовж (колоди, жердини, лежачі дошки)
 const hq=(b,x0,x1,y0,y1,z,l,t=W1,N=[0,0,1])=>{const s=TS[l];b.poly([[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],l,t,[[y0/s,x0/s],[y0/s,x1/s],[y1/s,x1/s],[y1/s,x0/s]],N)};
@@ -66,7 +66,7 @@ const J3=R=>(R()-.5)*.3;
 const disk=(b,x,y,z,r,n,l,t=W1)=>b.poly(Array.from({length:n},(_,k)=>[x+Math.cos(k/n*6.283)*r,y+Math.sin(k/n*6.283)*r,z]),l,t,undefined,[0,0,1]);
 // лежачий круг (стільниця, вода, тарілка)
 const plate=(b,x,y,z,r,n,l,t=W1,rz=r)=>b.poly(Array.from({length:n},(_,k)=>[x+Math.cos(k/n*6.283)*r,y,z-Math.sin(k/n*6.283)*rz]),l,t,undefined,[0,1,0]);
-const cloth=(b,x,y,z,w,h,t,l=L.CT)=>{const s=b.spin;b.spin=4;const n=b.fine?4:1;for(let j=0;j<n;j++){const u=j/n,v=(j+1)/n;b.poly([[x-w/2,y-h+h*u,z],[x+w/2,y-h+h*u,z],[x+w/2,y-h+h*v,z],[x-w/2,y-h+h*v,z]],l,t,[[0,u],[1,u],[1,v],[0,v]],[0,0,1])}b.spin=s};
+const cloth=(b,x,y,z,w,h,t,l=L.CT)=>{if(l==L.CT)return sheet(b,x,y,z,w,h,t,Math.round(x*7+z*9)&7);const s=b.spin;b.spin=4;const n=b.fine?4:1;for(let j=0;j<n;j++){const u=j/n,v=(j+1)/n;b.poly([[x-w/2,y-h+h*u,z],[x+w/2,y-h+h*u,z],[x+w/2,y-h+h*v,z],[x-w/2,y-h+h*v,z]],l,t,[[0,u],[1,u],[1,v],[0,v]],[0,0,1])}b.spin=s};
 function wheel(b,x,y,z,r,o={}){if(b.lod)return;b.push(x,y,z,Math.PI/2);if(!b.fine){disk(b,0,0,0,r,8,L.BM,[1.1,1,.9]);b.pop();return}const n=10;for(let k=0;k<n;k++){const a=k/n*6.283,c=(k+1)/n*6.283;b.beam([Math.cos(a)*r,Math.sin(a)*r,0],[Math.cos(c)*r,Math.sin(c)*r,0],.12*r/.55,L.BM);if(k%2==0)b.beam([0,0,0],[Math.cos(a)*r,Math.sin(a)*r,0],.07)}b.beam([0,0,-.14],[0,0,.14],.18);b.pop()}
 // нерівна зелена смуга: грядка, живопліт, лаванда
 function strip(b,x0,x1,z,w,h,l,t,R,n=6){n=b.fine?n:b.lod?1:Math.ceil(n/2);let p=null;for(let i=0;i<=n;i++){const x=lerp(x0,x1,i/n),H=h*(.72+.42*R()),W=w/2*(.8+.35*R()),q=[[x,-.1,z+W],[x,H*.72,z+W*.72],[x,H,z],[x,H*.70,z-W*.72],[x,-.1,z-W]];if(p)for(let j=0;j<4;j++)b.poly([p[j],q[j],q[j+1],p[j+1]],l,t.map(v=>v*(.9+.22*((i*3+j)%4)/4)));p=q}}
