@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=7b472540';import{raven}from'./raven.js?v=7b472540';import{clamp,lerp,ss}from'./util.js?v=7b472540';import{PLACES}from'./places.js?v=7b472540';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=7a5da308';import{raven}from'./raven.js?v=7a5da308';import{clamp,lerp,ss}from'./util.js?v=7a5da308';import{PLACES}from'./places.js?v=7a5da308';
 const SP=[16,52,165],TAU=Math.PI*2;
 const fwdOf=(y,p,o)=>o.set(-Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p));
 const dA=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
@@ -7,7 +7,7 @@ export class Fly{
   this.rv=raven();const b=this.bird=this.rv.mesh;b.scale.setScalar(1.25);G.sc.add(b);G.shadow.sc.add(this.rv.shade)}
  free(x,y,z,yaw,p){this.mode='free';this.stop();this.pos.set(x,y,z);this.yaw=this.ty=yaw;this.pitch=this.tp=p;this.vel.set(0,0,0);this.cut=true;this.apply(0)}
  look(dx,dy){this.ty-=dx;this.tp=clamp(this.tp-dy,-1.45,1.35)}
- gnd(x,z){let h=Math.max(0,this.G.ter.h(x,z));for(const l of this.G.W.lakes)if(h<l.y&&((x-l.x)/l.r/1.15)**2+((z-l.z)/l.rz/1.15)**2<1)h=l.y;return h}
+ /* найнижче, куди можна спуститися: земля, море, річки, озера */gnd(x,z){let h=Math.max(0,this.G.ter.h(x,z),this.G.water?.level(x,z)??0);for(const l of this.G.W.lakes)if(h<l.y&&((x-l.x)/l.r/1.15)**2+((z-l.z)/l.rz/1.15)**2<1)h=l.y;return h}
  // показати місце: точка огляду з чистою лінією зору
  view(p,o={}){const G=this.G;let{x,z}=p,y=p.y??this.gnd(x,z);const d=o.d??320,a=(o.a??35)/57.3,h=o.h??d*.36,X=x+Math.sin(a)*d,Z=z+Math.cos(a)*d;const tg=new T.Vector3(x,y+(o.t??12),z),P=new T.Vector3(X,Math.max(y+h,this.gnd(X,Z)+Math.min(14,h*.8)),Z);for(let k=0;k<30;k++){let ok=true;for(let i=1;i<20;i++){const u=i/20,q=this.t1.lerpVectors(P,tg,u);if(u<.9&&q.y<this.gnd(q.x,q.z)+Math.min(5,h*.35*(1-u)+.4)){ok=false;break}}if(ok)break;P.y+=Math.min(12,h*.5+.5)}
   const dx=tg.x-P.x,dy=tg.y-P.y,dz=tg.z-P.z;return{P,yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(dy,Math.hypot(dx,dz))}}
@@ -26,8 +26,8 @@ export class Fly{
   const cu=new T.CatmullRomCurve3(pts,false,'centripetal');cu.arcLengthDivisions=pts.length*12;const L=cu.getLength(),n=Math.ceil(L/25);
   // профіль висоти: запас над землею, пологі підйоми і спуски
   let Y=new Float32Array(n+1);const F=new Float32Array(n+1),q=this.t1;for(let i=0;i<=n;i++){const k=cu.getUtoTmapping(i/n);cu.getPoint(k,q);const o=mk[Math.min(mk.length-1,Math.round(k*(mk.length-1)))]>=0;let g=this.gnd(q.x,q.z);for(let a=0;a<8;a++)g=Math.max(g,this.gnd(q.x+Math.cos(a*.785)*42,q.z+Math.sin(a*.785)*42));F[i]=g+(o?18:26);Y[i]=Math.max(q.y,g+(o?22:58))}
-  const cap=k=>{for(let i=1;i<=n;i++)Y[i]=Math.max(Y[i],Y[i-1]-k);for(let i=n-1;i>=0;i--)Y[i]=Math.max(Y[i],Y[i+1]-k)},blur=w=>{const Z=new Float32Array(n+1);for(let i=0;i<=n;i++){let s=0,c=0;for(let j=Math.max(0,i-w);j<=Math.min(n,i+w);j++){s+=Y[j];c++}Z[i]=s/c}Y=Z};
-  cap(9.5);blur(4);blur(4);for(let i=0;i<=n;i++)Y[i]=Math.max(Y[i],F[i]);cap(11);blur(2);
+  const cap=(k,u=k)=>{for(let i=1;i<=n;i++)Y[i]=Math.max(Y[i],Y[i-1]-k);for(let i=n-1;i>=0;i--)Y[i]=Math.max(Y[i],Y[i+1]-u)},blur=w=>{const Z=new Float32Array(n+1);for(let i=0;i<=n;i++){let s=0,c=0;for(let j=Math.max(0,i-w);j<=Math.min(n,i+w);j++){s+=Y[j];c++}Z[i]=s/c}Y=Z};
+  /* пологий спуск: доки погляд відвертається від місця, камера не пірнає під кручу */cap(5,10);blur(4);blur(4);for(let i=0;i<=n;i++)Y[i]=Math.max(Y[i],F[i]);cap(11);blur(2);
   this.tour={cu,L,Y,n:pts.length,u:0,S,mk,v:0,in:0,ix:-1,pi:-1,fin:0,cut:null};this.ontour?.(true)}
  tourPos(t,p){const cu=t.cu;cu.getPoint(cu.getUtoTmapping(clamp(t.u/t.L,0,1)),p);const w=clamp(t.u/t.L,0,1)*(t.Y.length-1),j=Math.min(w|0,t.Y.length-2);p.y=lerp(t.Y[j],t.Y[j+1],w-j);return p}
  // вставний кадр: затемнення, повільний проїзд повз місце найкращим ракурсом і в його годину доби
@@ -45,7 +45,9 @@ export class Fly{
   if(t.u>=t.L-2&&!t.cut){const z=t.S[t.S.length-1];if(!t.fin&&z.cuts.length){t.fin=1;this.cutStart(t,z.cuts)}else{const id=z.id;this.stop();this.startTour(id);return}}
   const p=this.tourPos(t,this.t1);t.in=Math.min(1,t.in+dt/2);this.pos.lerp(p,t.in>=1?1-Math.exp(-dt*3):1-Math.exp(-dt*1.6));
   let T2;if(c)T2=this.t2.set(c.x,c.y+c.t,c.z);else{T2=cu.getPoint(cu.getUtoTmapping(Math.min(1,(t.u+260)/t.L)),this.t2);T2.y-=34;if(nx){const D=nx.R*1.6+120,d=Math.hypot(nx.x-this.pos.x,nx.z-this.pos.z);if(d<D)T2.lerp(this.q.set(nx.x,nx.y+nx.t,nx.z),ss(D,nx.R*1.1,d))}}
-  const d=this.q.copy(T2).sub(this.pos),y=Math.atan2(-d.x,-d.z),pi=clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-1.1,.5),e=1-Math.exp(-dt*1.1),my=dt*.62*ss(4,40,Math.hypot(d.x,d.z));this.yaw+=clamp(dA(this.yaw,y)*(1-Math.exp(-dt*1.7)),-my,my);this.pitch+=(pi-this.pitch)*e;this.speed=t.v;this.bank=0}
+  const d=this.q.copy(T2).sub(this.pos),y=Math.atan2(-d.x,-d.z),pi=clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-1.1,.5),e=1-Math.exp(-dt*1.1),my=dt*.62*ss(4,40,Math.hypot(d.x,d.z));
+  /* великий поворот робимо в той бік, де погляд не впирається в кручу */let a=dA(this.yaw,y);if(Math.abs(a)<1.7)t.sd=0;else if(!t.sd){const w=s=>{const A=a*s>0?a:a+s*TAU;let w=Math.abs(A);for(let j=1;j<6;j++){const q=this.yaw+A*j/6;let k=40;while(k<440&&this.gnd(this.pos.x-Math.sin(q)*k,this.pos.z-Math.cos(q)*k)<this.pos.y-k*.12)k+=40;w+=(1-k/440)*1.2}return w};t.sd=w(1)<w(-1)?1:-1}if(t.sd&&a*t.sd<0)a+=t.sd*TAU;
+  this.yaw+=clamp(a*(1-Math.exp(-dt*1.7)),-my,my);this.pitch+=(pi-this.pitch)*e;this.speed=t.v;this.bank=0}
  update(dt){const G=this.G,K=this.keys;
   if(this.fade!=this.fadeT||this.jump&&this.fadeT==0){this.fade=clamp(this.fade+Math.sign(this.fadeT-this.fade)*dt*3.2,0,1);if(this.fade<=0&&this.jump){this.jump();this.jump=null;this.fadeT=1}}G.post.out.uniforms.fade.value=this.fade*(G.inn?.fa??1);
   let mx=this.mx,my=this.my,up=this.up;if(K.has('KeyW')||K.has('ArrowUp'))my=1;if(K.has('KeyS')||K.has('ArrowDown'))my=-1;if(K.has('KeyA')||K.has('ArrowLeft'))mx=-1;if(K.has('KeyD')||K.has('ArrowRight'))mx=1;if(K.has('Space')||K.has('KeyE'))up=1;if(K.has('KeyC')||K.has('KeyQ'))up=-1;
@@ -56,7 +58,7 @@ export class Fly{
   const w=this.t1.set(f.x*my+Math.cos(this.yaw)*mx*.8,f.y*my+up*.62,f.z*my-Math.sin(this.yaw)*mx*.8).multiplyScalar(S);this.vel.lerp(w,1-Math.exp(-dt*(w.lengthSq()>1?2.4:3.2)));const v=this.speed=this.vel.length();
   // підкроки, щоб не проскочити стіну
   const st=Math.min(12,Math.max(1,Math.ceil(v*dt/2.2)));const r=this.mode=='raven'?1.1:1.6;for(let i=0;i<st;i++){this.pos.addScaledVector(this.vel,dt/st);G.town.push(this.pos,r)}
-  const m=this.gnd(this.pos.x,this.pos.z)+(this.mode=='raven'?1.25:1.7);if(this.pos.y<m){this.pos.y=m;if(this.vel.y<0)this.vel.y*=.5}
+  /* біля водоспаду рівень річки стрибає на кілька метрів: піднімаємось плавно, а не ривком */const mg=this.mode=='raven'?1.25:1.7,m1=this.gnd(this.pos.x,this.pos.z)+mg,m0=this.fl0??m1;this.fl0=m1<=m0?m1:Math.min(m1,m0+dt*(14+8*(m1-m0)));const m=Math.max(this.fl0,Math.max(0,G.ter.h(this.pos.x,this.pos.z))+mg);if(this.pos.y<m){this.pos.y=m;if(this.vel.y<0)this.vel.y*=.5}
   this.pos.x=clamp(this.pos.x,-8200,8200);this.pos.z=clamp(this.pos.z,-6600,6600);this.pos.y=Math.min(this.pos.y,2600);this.apply(dt)}
  apply(dt){const G=this.G,cam=G.cam,b=this.bird,rv=this.mode=='raven'&&!this.tour;b.visible=this.rv.shade.visible=rv;const f=fwdOf(this.yaw,this.pitch,this.f);const sf=clamp(this.speed/170);
   cam.fov=G.fov+sf*9;cam.rotation.set(this.pitch,this.yaw,this.bank*(rv?.10:0),'YXZ');

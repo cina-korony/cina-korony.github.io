@@ -14,7 +14,7 @@ export async function png(url,onp){
     s+=st}
   return{w,h,ch,bits,data:o}}
 export const prog={tot:1,got:0,cb:null};
-export async function grab(url){const r=await fetch(url+'?v=7b472540');if(!r.ok)throw new Error(url+' '+r.status);const add=n=>{prog.got+=n;prog.cb?.(prog.got/prog.tot)};if(!r.body?.getReader){const b=await r.blob();add(b.size);return b}const rd=r.body.getReader(),c=[];for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);add(value.length)}return new Blob(c,{type:r.headers.get('content-type')||''})}
+export async function grab(url){const r=await fetch(url+'?v=7a5da308');if(!r.ok)throw new Error(url+' '+r.status);const add=n=>{prog.got+=n;prog.cb?.(prog.got/prog.tot)};if(!r.body?.getReader){const b=await r.blob();add(b.size);return b}const rd=r.body.getReader(),c=[];for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);add(value.length)}return new Blob(c,{type:r.headers.get('content-type')||''})}
 export async function bitmap(url){const b=await grab(url);const u=URL.createObjectURL(b),i=new Image();i.src=u;await i.decode();return i}
 export function tiles(img,cols,rows,size,srgb,aniso){ // аркуш -> масив текстур
   const n=cols*rows,out=new Uint8Array(size*size*4*n),c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{willReadFrequently:true}),s=img.width/cols;
@@ -23,8 +23,8 @@ export function tiles(img,cols,rows,size,srgb,aniso){ // аркуш -> маси�
   const mean=[];for(let i=0;i<n;i++){let r=0,G=0,b=0,k=0;for(let j=i*size*size*4;j<(i+1)*size*size*4;j+=68){r+=(out[j]/255)**2;G+=(out[j+1]/255)**2;b+=(out[j+2]/255)**2;k++}mean.push(new T.Vector3(r/k,G/k,b/k))}
   t.mean=mean;return t}
 export function noiseTex(){ // тайловий fbm RGBA
-  const N=256,o=new Uint8Array(N*N*4),r=rng(9);const lat=[];
+  const N=256,o=new Uint8Array(N*N*4),r=rng(9),W=new Float32Array(N*N);/* W — суміш другого й третього шарів без округлення: з неї робляться хвилі */
   const val=(L,n,x,y)=>{const X=Math.floor(x),Y=Math.floor(y),u=x-X,v=y-Y,a=u*u*(3-2*u),b=v*v*(3-2*v),i=(X%n+n)%n,j=(Y%n+n)%n,k=(i+1)%n,l=(j+1)%n;return lerp(lerp(L[j*n+i],L[j*n+k],a),lerp(L[l*n+i],L[l*n+k],a),b)};
   for(let c=0;c<4;c++){const base=[4,8,16,5][c],oct=5,Ls=[];for(let q=0;q<oct;q++){const n=base<<q;Ls.push([n,Float32Array.from({length:n*n},()=>r())])}
-    const f=new Float32Array(N*N);let mn=9,mx=-9;for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0,a=1,t=0;for(const[n,L]of Ls){s+=a*val(L,n,x/N*n,y/N*n);t+=a;a*=.55}s/=t;f[y*N+x]=s;mn=Math.min(mn,s);mx=Math.max(mx,s)}for(let i=0;i<N*N;i++)o[i*4+c]=(f[i]-mn)/(mx-mn)*255}
-  const t=new T.DataTexture(o,N,N);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
+    const f=new Float32Array(N*N);let mn=9,mx=-9;for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0,a=1,t=0;for(const[n,L]of Ls){s+=a*val(L,n,x/N*n,y/N*n);t+=a;a*=.55}s/=t;f[y*N+x]=s;mn=Math.min(mn,s);mx=Math.max(mx,s)}for(let i=0;i<N*N;i++){const v=(f[i]-mn)/(mx-mn)*255;o[i*4+c]=v;if(c==1)W[i]=v*.6;else if(c==2)W[i]+=v*.4}}
+  const t=new T.DataTexture(o,N,N);t.wv=W;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}

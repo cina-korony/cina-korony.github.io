@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=7b472540';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=7a5da308';
 // Обʼємні хмари. Марш променем дорогий, тож малюємо купол неба в текстуру шматками (по одному за кадр)
 // і плавно переходимо від попереднього повного купола до нового; рух камери компенсує перепроєкція.
 const F3=(a,b)=>{const m=new T.Mesh(a,b);m.frustumCulled=false;return m};
@@ -7,7 +7,7 @@ uniform sampler2D tCl0,tCl1;uniform vec3 uCl0,uCl1;uniform float uClK;
 const float CR=1.8e5,CB=2700.,CT=4300.;
 float shell(float y0,float dy,float h){float b=(CR+y0)*dy;return -b+sqrt(max(0.,b*b+(CR+h)*(CR+h)-(CR+y0)*(CR+y0)));}
 vec2 dome(vec3 d){float r=1.-pow(max(d.y,0.),.8);vec2 h=d.xz/max(length(d.xz),1e-4);return h*r*.5+.5;}
-vec4 clouds(vec3 d){if(d.y<.002)return vec4(0.);vec3 P=uCam+d*shell(uCam.y,d.y,CB+500.);vec3 a=normalize(P-uCl0),b=normalize(P-uCl1);a.y=max(a.y,.002);b.y=max(b.y,.002);return mix(textureLod(tCl0,dome(a),0.),textureLod(tCl1,dome(b),0.),uClK);}
+vec4 clouds(vec3 d){if(d.y<.002)return vec4(0.);vec3 P=uCam+d*shell(uCam.y,d.y,CB+500.);vec3 a=normalize(P-uCl0),b=normalize(P-uCl1);a.y=max(a.y,.002);b.y=max(b.y,.002);/* поки купол домальовується після різкої зміни висоти, хмари не обриваються рівною рискою над обрієм */return mix(textureLod(tCl0,dome(a),0.),textureLod(tCl1,dome(b),0.),uClK)*smoothstep(.002,.03,d.y);}
 `;
 export class Clouds{
  constructor(G){this.G=G;const q=G.q,[n,k,st,ls]={low:[480,6,16,3],mid:[896,7,26,4],high:[1536,6,44,5]}[q.n];this.n=n;this.k=k;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));this.sc=new T.Scene();this.cam=new T.Camera();
@@ -23,10 +23,11 @@ export class Clouds{
    fragmentShader:COMMON+CLD.replace(/uniform.*\n/,'\n').replace(/vec4 clouds[\s\S]*/,'')+/*glsl*/`precision highp sampler3D;uniform sampler3D tN3;uniform vec3 uC;uniform vec2 uOff;uniform float uCov,uFlash,uStorm;uniform vec3 uFlD;in vec2 v;out vec4 o;
    #define ST ${st}
    #define LS ${ls}
+   const mat3 RM=mat3(0.,.80,.60,-.80,.36,-.48,-.60,-.48,.64);/* шум повернуто в просторі: інакше його ґратка лежить по осях і хмари виходять схожими на коробки */
    float cov(vec2 p){float a=texture(tNoise,p/34000.).r*.62+texture(tNoise,p/12500.+.37).g*.38;return a;}
    float den(vec3 p,float h,bool fine){vec2 q=p.xz+uOff+vec2(h*600.,h*200.);float c=cov(q);float C=smoothstep(1.02-uCov,1.36-uCov*.92,c+.28);if(C<.01)return 0.;
-    vec2 wq=(texture(tNoise,q/5200.+.61).rg-.5)*760.;vec4 n4=texture(tN3,vec3(q.x+wq.x,p.y*1.15,q.y+wq.y)/5200.);float n=mix(n4.r,n4.b,.42);float pr=smoothstep(0.,.12,h)*smoothstep(1.,mix(.35,.75,C),h);float d=sat((n*pr-(1.-C)*.83)/max(.26,C*.90));/* на околиці хмари — легкі клапті, а не щільні грудки */float thin=mix(.03,1.,smoothstep(.22,.92,C));if(d<.004||!fine)return d*thin;
-    vec3 w=vec3(q.x,p.y,q.y);vec3 cu=texture(tN3,w/2300.+.17).rgb-.5;w+=vec3(cu.x+cu.z,cu.y*.5,cu.z-cu.x)*420.*(1.-d);float e=texture(tN3,w/1350.).g*.58+texture(tN3,w/430.+.3).g*.42;d=sat((d-e*mix(.92,.26,smoothstep(0.,.75,d)))/(1.-e*.40));return d*sqrt(d)*thin*1.25;}
+    vec2 wq=(texture(tNoise,q/5200.+.61).rg-.5)*760.;vec4 n4=texture(tN3,RM*vec3(q.x+wq.x,p.y*1.7,q.y+wq.y)/5200.);float n=mix(n4.r,n4.b,.42);float pr=smoothstep(0.,.12,h)*smoothstep(1.,mix(.35,.75,C),h);float d=sat((n*pr-(1.-C)*.83)/max(.26,C*.90));/* на околиці хмари — легкі клапті, а не щільні грудки */float thin=mix(.03,1.,smoothstep(.22,.92,C));if(d<.004||!fine)return d*thin;
+    vec3 w=RM*vec3(q.x,p.y,q.y);vec3 cu=texture(tN3,w/2300.+.17).rgb-.5;w+=vec3(cu.x+cu.z,cu.y*.5,cu.z-cu.x)*420.*(1.-d);float e=texture(tN3,w/1350.).g*.58+texture(tN3,w/430.+.3).g*.42;d=sat((d-e*mix(.92,.26,smoothstep(0.,.75,d)))/(1.-e*.40));return d*sqrt(d)*thin*1.25;}
    void main(){float r=length(v);if(r>1.0){o=vec4(0.);return;}float y=pow(1.-r,1.25);vec2 hd=r>1e-4?v/r:vec2(0.);vec3 d=vec3(hd.x*sqrt(1.-y*y),y,hd.y*sqrt(1.-y*y));
     float t0=shell(uC.y,d.y,CB),t1=min(shell(uC.y,d.y,CT),t0+9000.);float dt=(t1-t0)/float(ST),t=t0+dt*h12(gl_FragCoord.xy+fract(uTime)*37.);
     vec3 L=normalize(vec3(uSun.x,max(uSun.y,.16),uSun.z));float mu=dot(d,uSun);float g1=.62,g2=-.22;float ph=mix((1.-g1*g1)/pow(1.+g1*g1-2.*g1*mu,1.5),(1.-g2*g2)/pow(1.+g2*g2-2.*g2*mu,1.5),.42)*.25;

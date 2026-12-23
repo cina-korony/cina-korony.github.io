@@ -8,6 +8,8 @@ canvas{display:block}
 #touch:active{cursor:grabbing}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:2px solid var(--eye);outline-offset:3px}
+/* гра сама ставить фокус на кнопку старту; рамка потрібна лише тим, хто грає з клавіатури */
+@media(hover:none) and (pointer:coarse){#enter:focus-visible{outline:none}}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
 h1,h2,h3{font-family:Forum,"Times New Roman",serif;font-weight:400;text-wrap:balance}
 /* HUD */
@@ -48,7 +50,7 @@ h1,h2,h3{font-family:Forum,"Times New Roman",serif;font-weight:400;text-wrap:bal
 .seg button{flex:1;min-height:44px;padding:0 10px;font-size:16px}
 .seg button.on{background:var(--bone);color:var(--ink)}
 .row{display:grid;gap:7px}.row b{font-weight:400}.row small{color:var(--dim);font-size:14px;margin-left:8px}
-.rng{display:grid;gap:4px}.rng span{font-variant-numeric:tabular-nums}
+.rng{display:grid;gap:4px}.two{display:flex;justify-content:space-between;align-items:end;gap:10px;min-height:44px}.two b{font-weight:400}.two small{color:var(--dim);font-size:14px;text-align:right}.rng span{font-variant-numeric:tabular-nums}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;touch-action:none;margin:0}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}

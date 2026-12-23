@@ -1,5 +1,5 @@
-import{L,TS,MB,W1,DK,DK2,GOLD,WH,F,flag,hang,lathe,prism,lamp,goods,barrel,crate,sack}from'./kit.js?v=7b472540';import{rng,lerp,clamp}from'./util.js?v=7b472540';
-import{roof,bm,pipe,rope}from'./b_hin.js?v=7b472540';
+import{L,TS,MB,W1,DK,DK2,GOLD,WH,F,flag,hang,lathe,prism,lamp,goods,barrel,crate,sack}from'./kit.js?v=7a5da308';import{rng,lerp,clamp}from'./util.js?v=7a5da308';
+import{roof,bm,pipe,rope}from'./b_hin.js?v=7a5da308';
 // КОРАБЛІ, ПРИЧАЛИ, МОСТИ. Ніс дивиться в +z, ватерлінія y=0
 const PI=Math.PI,RT=[1.0,1.06,.96],CV=[1.2,1.13,.99],HW=[.70,.58,.48],HD=[.54,.44,.37],WL=[1.0,.86,.72],BK2=[.62,.52,.46];
 // корпус: шпангоути st=[[z, півширина, кіль, борт],…]; дошки внапуск із чергуванням тону; повертає перетин
