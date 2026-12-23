@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=c34b653e';import{rng}from'./util.js?v=c34b653e';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=f95058a7';import{rng}from'./util.js?v=f95058a7';
 // Озеро Лотоса: плавуче листя та квіти навколо павільйону
 export class Lotus{constructor(G){const l=G.W.lakes.find(l=>l.id=='lotus');if(!l)return;this.G=G;this.l=l;const R=rng(77),low=G.q.n=='low';
  // листок: диск із вирізом і трохи піднятим краєм; квітка: два кола пелюсток і серцевина

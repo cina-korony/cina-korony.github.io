@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=c34b653e';import{rng,hash,clamp,lerp,ss}from'./util.js?v=c34b653e';import{GG}from'./terrain.js?v=c34b653e';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=f95058a7';import{rng,hash,clamp,lerp,ss}from'./util.js?v=f95058a7';import{GG}from'./terrain.js?v=f95058a7';
 // види: 0 ялина 1 дуб 2 береза 3 клен 4 сосна 5 сухе 6 бамбук 7 сакура 8 кущ 9 верба
 const SP=[{h:19,r:4.6},{h:14,r:6.4},{h:15,r:4.4},{h:12.5,r:5.6},{h:17,r:5.2},{h:10,r:4.6},{h:11.5,r:3.6},{h:8.2,r:5.2},{h:2.3,r:1.8},{h:11.5,r:6.6}];
 const NS=SP.length,CH=400,CW=32,CHh=24;

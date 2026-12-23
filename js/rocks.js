@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=c34b653e';import{rng}from'./util.js?v=c34b653e';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=f95058a7';import{rng}from'./util.js?v=f95058a7';
 // Валуни: сітка, прив'язана до світу, їде за камерою; місце і розмір вирішує шейдер
 export class Rocks{constructor(G,tGA){const q=G.q,n=q.rock,S=21;
  // згладжений нерівний камінь: спільні вершини, щоб не було граней

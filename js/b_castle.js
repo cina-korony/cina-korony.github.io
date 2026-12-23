@@ -1,4 +1,4 @@
-import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=c34b653e';import{rng,lerp,clamp}from'./util.js?v=c34b653e';
+import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=f95058a7';import{rng,lerp,clamp}from'./util.js?v=f95058a7';
 // СТОЛИЦЯ: замок Кідреїв і Нижнє місто. Два шари: старий італійський (теплий камінь, тиньк, теракота) і темна північна готика Кідреїв поверх нього
 const P2=Math.PI/2,WA=[1.13,1.02,.85],OC=[1.10,.98,.78],RO=[1.08,.90,.82],TE=[1.05,.81,.67],CR=[1.18,1.12,.98],MA=[1.30,1.29,1.24],IR=[.40,.40,.44],SD=[.74,.77,.90],PCC=[.24,.23,.25],BLK=[.17,.16,.17],GRN=[.50,.72,.56],BLU=[.52,.66,.82],BRN=[.78,.60,.48],LF=[.50,.88,.52],OAK=[.62,.54,.50];
 // ---- отвори
