@@ -1,4 +1,4 @@
-import{U}from'./shader.js?v=43ff4031';import{clamp,ss,lerp,grab}from'./util.js?v=43ff4031';
+import{U}from'./shader.js?v=ffa6c8c5';import{clamp,ss,lerp,grab}from'./util.js?v=ffa6c8c5';
 // Звук світу: записані петлі (вітер, прибій, дощ, люд…), окремі голоси (птахи, дзвони, кузня…) і чотири музичні теми.
 // Усе розкодовується один раз; грає лише те, що справді чути в цьому місці.
 const D='data/',rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
@@ -25,7 +25,7 @@ export class Audio{
  door(){this.play(pick(['creak0','creak1']),{v:.5,rate:rnd(.72,.86)})}
  room(I,wx,nt){const R=I.R,L=(k,g,r)=>this.loop(k,g,r),deep=/crypt|hideout|detective/.test(I.id)?.25:1,p=I.pos;for(const k of['rush','sea','surf','river','leaves','cricket','frog','cicada','peak'])L(k,0);L('wind',(.05+wx.wind*.16)*deep,.62);L('rain',wx.rain*.30*deep,.72);L('town',I.id=='rose_in'?.34*lerp(1,.6,ss(.9,1,nt)):I.id=='kitchen'?.05:0,.95);
   let f=0;for(const l of I.b?.lights||[]){const d=Math.hypot(l[0]-p.x,l[1]-p.y,l[2]-p.z);f=Math.max(f,(1-ss(1.2,9,d))*Math.min(1,l[3]/9))}L('fire',f*.5);
-  const E=this.every.bind(this);if(R.wet&&E('drip',1.6,5))this.play('chime',{v:.10,rate:rnd(1.7,2.3),pan:rnd(-.7,.7)});if(/^mira|vincent|etower|chambers|study/.test(I.id)&&E('beam',12,34))this.play(pick(['creak0','creak1']),{v:.10+wx.wind*.14,rate:rnd(.7,.95),pan:rnd(-.8,.8)});if(/cathedral|gallery|hall/.test(I.id)&&E('fbell',50,120))this.play('bell',{v:.12,rate:.8});if(/study|chambers/.test(I.id)&&E('rav',35,90))this.play('caw'+(Math.random()*4|0),{v:.10,rate:.9,pan:rnd(-.6,.6)})}
+  const E=this.every.bind(this);if(R.wet&&E('drip',1.6,5))this.play('chime',{v:.10,rate:rnd(1.7,2.3),pan:rnd(-.7,.7)});if(/^mira|vincent|etower|chambers|study|private/.test(I.id)&&E('beam',12,34))this.play(pick(['creak0','creak1']),{v:.10+wx.wind*.14,rate:rnd(.7,.95),pan:rnd(-.8,.8)});if(/cathedral|gallery|hall/.test(I.id)&&E('fbell',50,120))this.play('bell',{v:.12,rate:.8});if(/study|chambers/.test(I.id)&&E('rav',35,90))this.play('caw'+(Math.random()*4|0),{v:.10,rate:.9,pan:rnd(-.6,.6)})}
  thunder(d){this.play(d<900?'thun0':pick(['thun1','thun2']),{v:clamp(1.25-d/4200,.35,1.1),pan:rnd(-.5,.5),at:Math.min(7,d/340),rate:rnd(.88,1.06)})}
  // ---- музика: одна тема в памʼяті, плавна зміна, коли земля лишається тією самою кілька секунд
  fade(s=5){const T=this.theme;if(!T)return;this.theme=null;const t=this.c.currentTime;T.g.gain.cancelScheduledValues(t);T.g.gain.setValueAtTime(T.g.gain.value,t);T.g.gain.linearRampToValueAtTime(0,t+s);T.s.onended=null;T.s.stop(t+s+.1);setTimeout(()=>T.g.disconnect(),s*1e3+400)}

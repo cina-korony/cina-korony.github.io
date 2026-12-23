@@ -1,8 +1,8 @@
-export{MB,L,mkGeo}from'./kit.js?v=43ff4031';import{T_CASTLE,LUM_CASTLE,SMOKE_CASTLE,FIRE_CASTLE,CASTLE,WHOLE}from'./b_castle.js?v=43ff4031';import{T_EST,LUM_EST,SMOKE_EST,FIRE_EST}from'./b_est.js?v=43ff4031';import{T_NAN,LUM_NAN,SMOKE_NAN,FIRE_NAN}from'./b_nan.js?v=43ff4031';import{T_HIN,LUM_HIN,SMOKE_HIN,FIRE_HIN}from'./b_hin.js?v=43ff4031';import{T_SHIP,LUM_SHIP,SMOKE_SHIP,FIRE_SHIP}from'./b_ship.js?v=43ff4031';
-import{PAST,CASTLE_PAST,ADD as ADDP,LUM_PAST,SMOKE_PAST,FIRE_PAST}from'./b_past.js?v=43ff4031';
+export{MB,L,mkGeo}from'./kit.js?v=ffa6c8c5';import{T_CASTLE,LUM_CASTLE,SMOKE_CASTLE,FIRE_CASTLE,CASTLE,WHOLE}from'./b_castle.js?v=ffa6c8c5';import{T_EST,LUM_EST,SMOKE_EST,FIRE_EST}from'./b_est.js?v=ffa6c8c5';import{T_NAN,LUM_NAN,SMOKE_NAN,FIRE_NAN}from'./b_nan.js?v=ffa6c8c5';import{T_HIN,LUM_HIN,SMOKE_HIN,FIRE_HIN}from'./b_hin.js?v=ffa6c8c5';import{T_SHIP,LUM_SHIP,SMOKE_SHIP,FIRE_SHIP}from'./b_ship.js?v=ffa6c8c5';
+import{PAST,CASTLE_PAST,ADD as ADDP,LUM_PAST,SMOKE_PAST,FIRE_PAST}from'./b_past.js?v=ffa6c8c5';
 // епоха: past — Естравель до подій. ready — чи є що показувати
 export const past=globalThis.CK_ERA=='past'&&CASTLE_PAST.length>0,ready=CASTLE_PAST.length>0;const CS=past?CASTLE_PAST:CASTLE,mix=(a,b)=>past?{...a,...b}:a;export{CS as CASTLE};export const ADD=past?ADDP:[];
 export const TYPES=mix({...T_CASTLE,...T_EST,...T_NAN,...T_HIN,...T_SHIP},{...WHOLE,...PAST});export const LUM=mix({...LUM_CASTLE,...LUM_EST,...LUM_NAN,...LUM_HIN,...LUM_SHIP},LUM_PAST);export const SMOKE=mix({...SMOKE_CASTLE,...SMOKE_EST,...SMOKE_NAN,...SMOKE_HIN,...SMOKE_SHIP},SMOKE_PAST);export const FIRE=mix({...FIRE_CASTLE,...FIRE_EST,...FIRE_NAN,...FIRE_HIN,...FIRE_SHIP},FIRE_PAST);
 // світ до подій: ні могили, ні схованого воза, ні трьох вершників, ні каменярні; сухі дерева ще зелені
-export const GONE=['grave','wagon','hill3'];
+export const GONE=['grave','wagon','hill3','yard','passage'];
 export const before=W=>{const I=W.inst;for(const k of['grave','wagon'])delete I[k];for(const o of Object.values(I))for(const t of['riders','e_story','k_msn','n_note','k_plq'])delete o[t];const t=W.trees;for(let i=0;i<t.length;i+=4)if(t[i+2]==5||t[i+2]==12)t[i+2]=[1,3,1][i/4%3]};

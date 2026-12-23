@@ -1,11 +1,11 @@
-import{MB,L,TS,lathe,prism,pipe,rope,steps,W1,DK,DK2,GOLD,WH}from'./kit.js?v=43ff4031';import{rng,lerp,clamp}from'./util.js?v=43ff4031';
-// Набір для кімнат. Одиниці — метри, y=0 — підлога, +z — південь. Шари 32–47 — кімнатний аркуш room_a/room_n
-export const K={OAK:32,MAR:33,RUG:34,BKS:35,POR:36,MAP:37,TAP:38,FLR:39,DMP:40,LOG:41,SLK:42,QLT:43,COA:44,SCR:45,LEA:46,HRB:47};
+import{MB,L,TS,lathe,prism,pipe,rope,steps,W1,DK,DK2,GOLD,WH}from'./kit.js?v=ffa6c8c5';import{rng,lerp,clamp}from'./util.js?v=ffa6c8c5';
+// Набір для кімнат. Одиниці — метри, y=0 — підлога, +z — південь. Шари 32–51 — кімнатний аркуш room_a/room_n
+export const K={OAK:32,MAR:33,RUG:34,BKS:35,POR:36,MAP:37,TAP:38,FLR:39,DMP:40,LOG:41,SLK:42,QLT:43,COA:44,SCR:45,LEA:46,HRB:47,FRS:48,CFR:49,GRT:50,MAJ:51};
 // скільки метрів займає один повтор текстури (1 = картинка на весь прямокутник)
-Object.assign(TS,{32:1.6,33:2.4,34:1,35:1,36:1,37:1,38:1,39:2.2,40:3,41:2.4,42:1,43:1,44:1,45:1,46:1.2,47:1});
+Object.assign(TS,{32:1.6,33:2.4,34:1,35:1,36:1,37:1,38:1,39:2.2,40:3,41:2.4,42:1,43:1,44:1,45:1,46:1.2,47:1,48:1,49:2.6,50:1,51:2.6});
 export{L,lathe,prism,pipe,rope,steps,W1,DK,DK2,GOLD,WH,rng,lerp,clamp};
 export class RB extends MB{
- constructor(){super(0,1);this.ob=[];this.lights=[];this.fl=[];this.wins=[];this.R=rng(7)}
+ constructor(){super(0,1);this.men=[];this.ob=[];this.lights=[];this.fl=[];this.wins=[];this.R=rng(7)}
  hit(){}
  v(p,n,u,v,l,t){const s=this.spin;this.spin=0;const r=super.v(p,n,u,v,l,t);this.spin=s;return r}
  // еліпсоїд із гладкими нормалями
@@ -46,14 +46,23 @@ export class RB extends MB{
  // меблі
  table(x,y,z,w,d,h=.78,l=K.OAK,t=W1){this.box(x,y+h-.07,z,w,.07,d,l,t);for(const i of[-1,1])for(const j of[-1,1])this.box(x+i*(w/2-.12),y,z+j*(d/2-.12),.12,h-.07,.12,L.WD,t,{ghost:1});this.box(x,y+.12,z,w-.3,.06,.08,L.WD,t,{ghost:1});return this}
  chair(x,y,z,r=0,s=1,l=K.OAK,t=W1,seat=K.LEA,st=[.7,.25,.2]){this.push(x,y,z,r,s);for(const i of[-1,1])for(const j of[-1,1])this.box(i*.22,0,j*.21,.055,.45,.055,L.WD,t,{ghost:1});this.box(0,.44,0,.52,.06,.50,seat,st,{ghost:1});this.box(0,.5,-.23,.5,.72,.05,l,t,{ghost:1});return this.pop()}
- armchair(x,y,z,r=0,s=1,t=[.55,.16,.14],w=[.7,.6,.5],l=K.LEA){this.push(x,y,z,r,s);this.box(0,.12,0,.78,.34,.72,l,t);this.box(0,.46,.03,.62,.10,.60,l,t,{ghost:1});this.box(0,.42,-.36,.80,.92,.14,l,t);for(const e of[-1,1]){this.box(e*.40,.12,.0,.13,.58,.74,l,t);this.box(e*.40,0,.32,.06,.14,.06,L.WD,w,{ghost:1});this.box(e*.40,0,-.32,.06,.14,.06,L.WD,w,{ghost:1})}return this.pop()}
+ // глибоке крісло: пухке сидіння, вигнута спинка з «вухами», валики підлокітників
+ armchair(x,y,z,r=0,s=1,t=[.55,.16,.14],w=[.7,.6,.5],l=K.LEA){this.push(x,y,z,r,s);const D=t.map(v=>v*.78);this.box(0,.13,.02,.66,.25,.66,l,D);this.ell(0,.42,.05,.33,.095,.34,l,t,14);
+  {const n=9,F=[],B=[];for(let i=0;i<=n;i++){const u=i/n*2-1,a=Math.abs(u),h=1.36-.20*a*a*a,X=u*.40,Z=-.30+.20*a*a*a*a;F.push([X,h,Z]);B.push([X,h-.02,Z-.12])}for(let i=0;i<n;i++){const[a,b]=[F[i],F[i+1]],[c,d]=[B[i],B[i+1]];const u0=i/n*2-1,u1=(i+1)/n*2-1,f=(u,h)=>.05*(1-u*u)*Math.sin(h*3.1);let p=null;for(let k=0;k<=5;k++){const v=k/5,L0=[a[0],.40+(a[1]-.40)*v,a[2]+f(u0,v)+.03*(1-v)],R0=[b[0],.40+(b[1]-.40)*v,b[2]+f(u1,v)+.03*(1-v)];if(p)this.poly([p[0],p[1],R0,L0],l,t);p=[L0,R0]}this.poly([[d[0],.12,d[2]+.02],[c[0],.12,c[2]+.02],c,d],l,D);this.poly([a,b,d,c],l,t)}
+   for(const[a,c,e]of[[F[0],B[0],-1],[F[n],B[n],1]])this.poly(e<0?[[c[0],.12,c[2]],[a[0],.12,a[2]],a,c]:[[a[0],.12,a[2]],[c[0],.12,c[2]],c,a],l,D);for(let i=1;i<4;i++)for(let k=0;k<3;k++){const X=(i-2)*.18+(k%2?.09:0);if(Math.abs(X)<.3)this.ell(X,.66+k*.20,-.235+.03*(1-k*.3),.014,.014,.010,L.MT,[1.1,.85,.4],6)}}
+  for(const e of[-1,1]){this.box(e*.395,.13,.03,.13,.42,.62,l,D,{ghost:1});this.tube([[e*.40,.60,-.26],[e*.405,.61,.0],[e*.405,.60,.30],[e*.40,.585,.345]],[.080,.085,.085,.070],l,t,9);this.ell(e*.402,.595,.35,.076,.078,.02,l,D,10);for(const k of[-1,1])lathe(this,e*.32,0,.02+k*.27,[[.018,0],[.032,.03],[.022,.07],[.040,.13]],7,L.WD,w)}
+  this.solid(0,.1,0,.8,.5,.7);this.solid(0,.5,-.34,.8,.85,.16);return this.pop()}
  shelf(x,y,z,w,h,d=.35,l=K.OAK,t=W1,full=K.BKS){this.box(x-w/2,y,z,.05,h,d,l,t,{ghost:1});this.box(x+w/2,y,z,.05,h,d,l,t,{ghost:1});this.box(x,y+h,z,w+.1,.05,d,l,t,{ghost:1});this.box(x,y,z-d/2+.02,w,h,.03,l,t);if(full!=null)this.pic(x,y+.04,z+d/2-.05,w-.05,h-.06,full);return this}
  rug(x,z,w,d,t=W1,y=.012){return this.mat(x,y,z,w,d,K.RUG,t)}
  // гобелен / завіса, що висить на стіні
  tapestry(x,y,z,w,h,l=K.TAP,t=W1){const n=10;for(let i=0;i<n;i++){const u=i/n,v=(i+1)/n,f=q=>.05+.035*Math.sin(q*22);this.poly([[x-w/2+w*u,y,z+f(u)],[x-w/2+w*v,y,z+f(v)],[x-w/2+w*v,y+h,z+.05],[x-w/2+w*u,y+h,z+.05]],l,t,[[u,0],[v,0],[v,1],[u,1]],[0,0,1])}this.beam([x-w/2-.15,y+h+.02,z+.06],[x+w/2+.15,y+h+.02,z+.06],.06,L.MT,GOLD);return this}
  curtain(x,y,z,w,h,t=[.42,.10,.10],l=L.CL){const n=14;let p=null;for(let i=0;i<=n;i++){const u=i/n,q=[x-w/2+w*u,z+.10+.09*Math.sin(u*n*1.9+x*3)];if(p)this.poly([[p[0],y,p[1]],[q[0],y,q[1]],[q[0],y+h,z+.06],[p[0],y+h,z+.06]],L.CT,t);p=q}return this}
  // вартовий-латник: стоїть нерухомо, як статуя
- guard(x,z,r=0,o={}){const m=[.62,.63,.67],c=o.c??[.30,.36,.46];this.push(x,o.y??0,z,r,o.s??1);for(const e of[-1,1]){super.cyl(e*.12,0,.02,.075,.085,.48,7,L.MT,m);super.cyl(e*.12,.46,0,.09,.11,.44,7,L.MT,m);this.box(e*.12,0,.07,.12,.09,.28,L.MT,m,{ghost:1})}super.cyl(0,.84,0,.21,.24,.22,9,L.CT,c);super.cyl(0,1.02,0,.20,.25,.44,9,L.MT,m);super.cyl(0,1.45,0,.22,.08,.12,9,L.MT,m);for(const e of[-1,1]){lathe(this,e*.29,1.28,0,[[.02,.0],[.12,.03],[.13,.12],[.04,.2]],7,L.MT,m);this.beam([e*.30,1.34,0],[e*.33,1.06,.08],.11,L.MT,m);this.beam([e*.33,1.08,.08],[e*.30,1.02,.30],.10,L.MT,m)}lathe(this,0,1.55,0,[[.09,0],[.125,.06],[.13,.17],[.10,.26],[.02,.32]],9,L.MT,m);this.box(0,1.66,.105,.17,.022,.05,L.MT,[.05,.05,.05],{ghost:1});this.poly([[-.27,.12,-.24],[.27,.12,-.24],[.22,1.46,-.17],[-.22,1.46,-.17]],L.CT,c);this.beam([.33,0,.34],[.33,2.45,.34],.04,L.WD,[.7,.6,.5]);this.box(.33,2.02,.40,.02,.34,.26,L.MT,m,{ghost:1});super.cone(.33,2.42,.34,.03,.36,5,L.MT,m);this.solid(0,0,0,.6,1.85,.5);return this.pop()}
+ // жива людина: роль, рух (або кілька рухів), одяг. o: y, k костюм, op деталі, kit річ у руках, c/c2 барви, hr волосся, w жінка, s зріст, tl нахил
+ man(x,z,r,role,cl,o={}){const[C,k,,,,q]=this.t,P=this.tr([x,o.y??0,z]);this.men.push({x:P[0],y:P[1],z:P[2],s:q,...o,r:Math.atan2(k,C)+r,role,cl:[].concat(cl),y0:P[1]});if(!o.soft)this.solid(x,o.y??0,z,.46,o.h??1.6,.42);return this}
+ // вартовий Кідреїв: кіраса, шолом, алебарда; стоїть нерухомо й стежить очима
+ guard(x,z,r=0,o={}){return this.man(x,z,r,'guard','guard',{k:'eg',op:[1,3],...o})}
+ armor(x,z,r=0,o={}){const m=[.62,.63,.67],c=o.c??[.30,.36,.46];this.push(x,o.y??0,z,r,o.s??1);for(const e of[-1,1]){super.cyl(e*.12,0,.02,.075,.085,.48,7,L.MT,m);super.cyl(e*.12,.46,0,.09,.11,.44,7,L.MT,m);this.box(e*.12,0,.07,.12,.09,.28,L.MT,m,{ghost:1})}super.cyl(0,.84,0,.21,.24,.22,9,L.CT,c);super.cyl(0,1.02,0,.20,.25,.44,9,L.MT,m);super.cyl(0,1.45,0,.22,.08,.12,9,L.MT,m);for(const e of[-1,1]){lathe(this,e*.29,1.28,0,[[.02,.0],[.12,.03],[.13,.12],[.04,.2]],7,L.MT,m);this.beam([e*.30,1.34,0],[e*.33,1.06,.08],.11,L.MT,m);this.beam([e*.33,1.08,.08],[e*.30,1.02,.30],.10,L.MT,m)}lathe(this,0,1.55,0,[[.09,0],[.125,.06],[.13,.17],[.10,.26],[.02,.32]],9,L.MT,m);this.box(0,1.66,.105,.17,.022,.05,L.MT,[.05,.05,.05],{ghost:1});this.poly([[-.27,.12,-.24],[.27,.12,-.24],[.22,1.46,-.17],[-.22,1.46,-.17]],L.CT,c);this.beam([.33,0,.34],[.33,2.45,.34],.04,L.WD,[.7,.6,.5]);this.box(.33,2.02,.40,.02,.34,.26,L.MT,m,{ghost:1});super.cone(.33,2.42,.34,.03,.36,5,L.MT,m);this.solid(0,0,0,.6,1.85,.5);return this.pop()}
  // посуд і дрібниці
  jug(x,y,z,s=1,t=[.9,.62,.42]){return lathe(this,x,y,z,[[.05*s,0],[.09*s,.05*s],[.095*s,.12*s],[.05*s,.20*s],[.06*s,.25*s]],9,L.PL,t)}
  bowl(x,y,z,s=1,t=[1.1,1.05,.95]){return lathe(this,x,y,z,[[.03*s,0],[.07*s,.03*s],[.085*s,.065*s],[.07*s,.06*s],[.02*s,.02*s]],9,L.PL,t)}
