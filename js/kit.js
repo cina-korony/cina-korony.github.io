@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{rng,lerp,clamp}from'./util.js?v=f679c46c';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{rng,lerp,clamp}from'./util.js?v=c34b653e';
 // Шари текстур
 export const L={ST:0,RU:1,PL:2,WD:3,BM:4,SL:5,CL:6,TH:7,TU:8,PV:9,GO:10,WI:11,RD:12,SH:13,DR:14,CT:15,BK:16,BN:17,BJ:18,LM:19,IV:20,RS:21,DS:22,SW:23,CW:24,LA:25,NM:26,HD:27,AW:28,MT:29,MK:30,RL:31};
 export const TS=[4,4.5,5,3,1.4,4,4,4,3.4,5,1,1,3,1,1,3,1,1,1,1,2.2,1,4,3,1.6,1,2,2,1.4,2,1,1];

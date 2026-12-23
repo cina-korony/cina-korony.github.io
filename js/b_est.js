@@ -1,4 +1,4 @@
-import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=f679c46c';import{rng,lerp,clamp}from'./util.js?v=f679c46c';
+import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=c34b653e';import{rng,lerp,clamp}from'./util.js?v=c34b653e';
 // ЕСТРАВЕЛ: усе, крім столиці. Тони множаться в квадраті: 1.2 помітно світліше, .8 помітно темніше
 const SCK=[.74,.62,.45];
 const OCH=[1.14,.95,.70],ROS=[1.12,.88,.80],TRC=[1.06,.86,.74],LIM=[1.14,1.13,1.08],LOG=[1.46,1.36,1.24],LOGD=[1.02,.97,.92],OLD=[.90,.87,.84],BURN=[.36,.34,.33],SOOT=[.60,.57,.54],TIL=[.98,.94,.90],TILO=[.88,.88,.84],BLU=[.66,.86,1.06],GRN=[.66,.92,.66],RDS=[1.18,.62,.52],YEL=[1.3,1.1,.62],IRON=[.42,.42,.45],SOIL=[.52,.40,.30],DARK=[.20,.19,.19],LINEN=[1.28,1.25,1.16],FROCK=[.62,.72,1],LAV=[.95,.95,.95],FADE=[1.35,1.05,.80],IT=[1.02,.98,.90];

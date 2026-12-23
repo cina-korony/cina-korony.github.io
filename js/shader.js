@@ -1,12 +1,12 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';
 // Спільні uniforms: один обʼєкт на всі матеріали
 export const U={uCam:{value:new T.Vector3()},uSun:{value:new T.Vector3(0,1,0)},uSunC:{value:new T.Vector3()},uAmbS:{value:new T.Vector3()},uAmbG:{value:new T.Vector3()},uZen:{value:new T.Vector3()},uHor:{value:new T.Vector3()},uGlow:{value:new T.Vector3()},
- uTime:{value:0},uNight:{value:0},uFog:{value:1},uMist:{value:1},tNoise:{value:null},tLight:{value:null},tA:{value:null},tB:{value:null},tHeight:{value:null},
+ uTime:{value:0},uNight:{value:0},uFog:{value:1},uMist:{value:1},uLow:{value:new T.Vector4(0,0,0,0)},uLowG:{value:new T.Vector3(0,0,1)},tNoise:{value:null},tLight:{value:null},tA:{value:null},tB:{value:null},tHeight:{value:null},
  tSh0:{value:null},tSh1:{value:null},uSM0:{value:new T.Matrix4()},uSM1:{value:new T.Matrix4()},uShOn:{value:1},uShR:{value:500},uCloud:{value:.5},uRes:{value:new T.Vector2()},uStorm:{value:0},uWet:{value:0},uRain:{value:0},uRb:{value:0},uCov:{value:.5},uWind:{value:new T.Vector2(.35,.2)},uFlash:{value:0},uFlD:{value:new T.Vector3(0,.3,-1)},tCity:{value:null},tCIx:{value:null},uCR:{value:Array.from({length:48},()=>new T.Vector4())},uCN:{value:new Float32Array(48)}};
 export const COMMON=/*glsl*/`
 precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DArray;precision highp sampler2DShadow;
 uniform vec3 uCam,uSun,uSunC,uAmbS,uAmbG,uZen,uHor,uGlow;uniform float uTime,uNight,uFog,uMist,uShOn,uCloud;
-uniform float uWet;uniform sampler2D tNoise,tLight,tA,tB;
+uniform vec4 uLow;uniform vec3 uLowG;uniform float uWet;uniform sampler2D tNoise,tLight,tA,tB;
 float sat(float x){return clamp(x,0.,1.);}
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 wuv(vec2 p){return (p+vec2(6400.,4800.))/vec2(12800.,9600.);}
@@ -15,7 +15,12 @@ vec3 skyBase(vec3 d){float h=max(d.y,0.);vec3 c=mix(uHor,uZen,1.-exp(-h*4.2));fl
 vec3 applyFog(vec3 c,vec3 P){vec3 v=P-uCam;float d=length(v);v/=d;
  float H=150.,y0=max(uCam.y,0.),dy=max(P.y,0.)-y0;float a=exp(-y0/H);float hf=abs(dy)>.5?a*H*(1.-exp(-dy/H))/dy:a;
  float t=d*uFog*(1./13000.+hf*uMist/3900.);t*=t/(t+.12);
- vec3 tr=exp(-t*vec3(.86,1.,1.22));vec3 f=skyBase(normalize(vec3(v.x,max(v.y,.015)*.6+.01,v.z)));return c*tr+f*(1.-tr);}
+ vec3 f=skyBase(normalize(vec3(v.x,max(v.y,.015)*.6+.01,v.z)));
+ // низовий туман: тонкий шар, що лежить у долині (uLow: x,z, висота, густина; uLowG: нахил шару й радіус)
+ if(uLow.w>0.){vec2 q=P.xz-uLow.xy,e=uCam.xz-uLow.xy;float R=uLowG.z,k=min(1.,R*1.2/d),hC=uCam.y-uLow.z-dot(e,uLowG.xy),hP=mix(hC,P.y-uLow.z-dot(q,uLowG.xy),k),A=max(hC,0.),B=max(hP,0.),D=B-A;const float H2=5.;
+  float n=.62+.38*sin(P.x*.043+uTime*.07+1.7*sin(P.z*.021))*sin(P.z*.051-uTime*.05),m=abs(D)>.05?H2*(exp(-A/H2)-exp(-B/H2))/D:exp(-A/H2);
+  float w=max(smoothstep(1.5,.7,length(q)/R),smoothstep(1.5,.7,length(e)/R)*.8);c=mix(f*.95+uAmbS*.30,c,exp(-d*k*m*w*n*uLow.w));}
+ vec3 tr=exp(-t*vec3(.86,1.,1.22));return c*tr+f*(1.-tr);}
 float cloudShadow(vec3 P){vec2 q=P.xz+uSun.xz/max(uSun.y,.25)*(900.-P.y);float n=texture(tNoise,q/5200.+uTime*vec2(.0011,.0006)).r*.7+texture(tNoise,q/1700.+uTime*vec2(.002,.001)).g*.3;return mix(1.,smoothstep(.72,.42,n)*.72+.28,uCloud);}
 float terrSun(vec3 P){vec3 l=texture(tLight,wuv(P.xz)).rgb;float e=atan(uSun.y,length(uSun.xz))/1.5708*1.6;float h=uSun.x>0.?l.g:l.b;return smoothstep(h-.02,h+.035,e);}
 `;

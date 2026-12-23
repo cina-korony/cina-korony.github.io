@@ -1,4 +1,4 @@
-import{L,TS,MB,W1,DK,DK2,GOLD,F,flag,hang,lathe,prism,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=f679c46c';import{rng,lerp,clamp}from'./util.js?v=f679c46c';
+import{L,TS,MB,W1,DK,DK2,GOLD,F,flag,hang,lathe,prism,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=c34b653e';import{rng,lerp,clamp}from'./util.js?v=c34b653e';
 // ХІНОМОРІ. Тони: черепиця, білий тиньк, обпалені дошки, світле дерево, вохра, камінь, мох, кіновар, полотно
 export const JT=[.64,.70,.80],JD=[.52,.57,.66],WP=[1.20,1.30,1.44],BD=[.50,.45,.43],WB=[.80,.66,.56],WL=[1.02,.88,.74],OC=[1.08,1.02,.88],SG=[.84,.88,.93],SM=[.70,.80,.70],VR=[1.02,1.08,.82],IN=[.26,.36,.62],PE=[1.2,.56,.28],WC=[1.2,1.18,1.1],TT=[.80,.74,.66],BK=[.62,.52,.46],PT=[1.3,1.28,1.2];
 const PI=Math.PI,H2=PI/2,QS=L.PL,GS=[.60,.67,.76],GM=[.54,.62,.63];
@@ -48,7 +48,7 @@ function quoin(b,h,f,K){const n=Math.max(4,Math.round(h/.95));for(const[x,z,r]of
 function shime(b,a,c,sag,w,n=8,dr=1){rope(b,a,c,sag,n,w,L.TH,[1.12,1.05,.92],(p,u,i)=>{if(b.lod||u>=1)return;const s=dr<1?w*.62:w*1.5;b.poly([[p[0]-s*.3,p[1]-w*.5,p[2]+w*.6],[p[0]-s*.3,p[1]-w*.5-s*2.2*dr,p[2]+w*.6],[p[0]+s*.5,p[1]-w*.5-s*2.6*dr,p[2]+w*.6],[p[0]+s*.35,p[1]-w*.5,p[2]+w*.6]],L.CT,PT)})}
 // ---------- міські будинки матія: коник уздовж вулиці, стоять стіна до стіни
 function machiya(b,o){const{w=6.4,d=10,h1=2.9,h2=2.2,wt=OC,up=0,uda=0,nor=IN,shop=null,dx=-.28,l=L.TU,t=JT,rh=2.5,pt=1.1,bal=0,sign=0,side=L.WD}=o,y=.3,H=h1+h2,W=w-.12,zf=d/2;found(b,w,d,y);
- b.box(0,y,0,W,H,d,L.PL,wt,{nt:1});b.box(0,y,-.02,W+.06,h1*.95,d-.04,side,side==L.WD?BD:WP,{nt:1});
+ b.box(0,y,0,W,H,d,L.PL,wt,{nt:1});b.box(0,y,-.05,W+.08,h1*.95,d+.02,side,side==L.WD?BD:WP,{nt:1});
  b.push(0,y,zf);const dw=1.5,X=dx*w,L0=-w/2+.2,R0=w/2-.2;b.q(X,.02,.05,dw,2.25,L.DR,[.5,.45,.42]);noren(b,X,2.3,.34,dw+.1,1.0,nor);
  const seg=(a,c)=>{const q=c-a;if(q<.7)return;if(shop){b.q((a+c)/2,.02,.04,q,2.35,L.DR,[.26,.24,.24]);const n=Math.max(1,Math.round(q/1.5));for(let j=0;j<n;j++){const x=a+(j+.5)*q/n;b.box(x,.02,.75,q/n-.12,.62,1.1,L.WD,WB,{nt:1});if(!b.lod)goods(b,x,.62,.75,q/n-.16,1.05,shop[j%shop.length],.16)}if(b.fine){noren(b,(a+c)/2,2.45,.3,q-.2,.42,nor)}}else{b.box((a+c)/2,0,.06,q,.62,.14,L.WD,BK,{nt:1});kos(b,(a+c)/2,.68,q-.14,1.62)}};seg(L0,X-dw/2-.08);seg(X+dw/2+.08,R0);
  pent(b,0,h1+.1,.0,w,pt,.62,l,t);if(!b.lod)b.box(0,2.42,.04,w-.1,.14,.16,L.BM);

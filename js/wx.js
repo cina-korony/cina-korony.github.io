@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=f679c46c';import{clamp,lerp,ss}from'./util.js?v=f679c46c';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=c34b653e';import{clamp,lerp,ss}from'./util.js?v=c34b653e';
 // Погода. s — поточний стан, до цілі йде плавно. Книжка: північ — тумани, мряка, нічні зливи, гроза над селом; південь — сонце й спека; схід — ранкова імла
 const P={clear:{cov:.34,gloom:0,fog:.9,mist:.8,rain:0,wind:.32,storm:0},part:{cov:.455,gloom:.06,fog:1,mist:1,rain:0,wind:.42,storm:0},grey:{cov:.80,gloom:.46,fog:1.35,mist:1.35,rain:0,wind:.5,storm:0},fog:{cov:.68,gloom:.34,fog:2.3,mist:3.6,rain:0,wind:.12,storm:0},drizzle:{cov:.84,gloom:.52,fog:1.7,mist:1.9,rain:.34,wind:.4,storm:0},rain:{cov:.94,gloom:.66,fog:1.9,mist:1.8,rain:.8,wind:.62,storm:.1},storm:{cov:1.02,gloom:.84,fog:1.75,mist:1.5,rain:1,wind:1.1,storm:1}};
 const MODE=[null,'clear','fog','rain','storm'];
@@ -35,7 +35,13 @@ export class Weather{
   const m=(v,l,r,gg,b,k)=>v.set(lerp(v.x,l*r,k),lerp(v.y,l*gg,k),lerp(v.z,l*b,k)),dk=1-.46*s.storm-.14*s.rain;m(am,(la*.95+ls*.06)*dk,.94,1,1.08,g*.85);m(ag,(L(ag)*.85+ls*.012)*dk,.96,1,1.02,g*.7);m(ze,(lz*.75+lh*.34+ls*.008)*dk,.90,.99,1.12,g*.9);m(ho,(lh*.72+lz*.25+ls*.01)*dk,.95,1,1.07,g*.88);gl.multiplyScalar(1-g*.9);sun.multiplyScalar(1-.965*ss(0,.66,g));
   U.uCov.value=s.cov;U.uCloud.value=clamp(.14+s.cov*.8-g*1.1,.05,.72);U.uFog.value=s.fog*this.mult[1];U.uMist.value=s.mist*this.mult[0]*(1+.7*ss(4,5.6,G.TOD.t)*(1-ss(7.2,9.5,G.TOD.t)));U.uStorm.value=s.storm;U.uRb.value=clamp((this.wet-.25)*1.4)*(1-ss(.05,.4,s.rain))*(1-ss(.5,.62,g))*ss(.02,.12,U.elev)*(1-ss(.55,.68,U.elev));U.expo*=1+.22*g*day;
   const f=(this.flash||0)*lerp(1,.38,U.uNight.value);U.uFlash.value=f;if(f>.002){am.x+=f*.55;am.y+=f*.66;am.z+=f*.95;ho.x+=f*.10;ho.y+=f*.12;ho.z+=f*.18}}
- update(dt){const G=this.G,s=this.s,c=G.cam.position,R=G.ter.region(c.x,c.z);if(this.mode==0){this.left-=dt;if(R!=this.R){if(this.R>=0)this.left=Math.min(this.left,14);this.R=R}if(this.left<=0)this.next(R)}
+ // низовий туман: уночі й на світанку збирається в долинах біля сіл, млина, згарища, каменів, боліт
+ low(dt,R){const G=this.G,c=G.cam.position,t=G.TOD.t,u=U.uLow.value,g=U.uLowG.value;this.ls??=G.W.sites.filter(s=>/^vil|mill|burnt|stones|lotus|clinic|grave|hill3|ferry/.test(s.k)).map(s=>{const r=Math.max(60,(s.r||60)*1.25),L=G.W.lakes.find(l=>Math.hypot(l.x-s.x,l.z-s.z)<l.r),h=(x,z)=>Math.max(L?L.y:0,G.ter.h(s.x+x,s.z+z)),e=r*.55,q=[h(0,0),h(e,0),h(-e,0),h(0,e),h(0,-e)].sort((a,b)=>a-b);return{x:s.x,z:s.z,r,y:q[2]+.8,gx:clamp((h(e,0)-h(-e,0))/(2*e),-.12,.12),gz:clamp((h(0,e)-h(0,-e))/(2*e),-.12,.12),n:s.z<-900&&s.x<2600?1:/lotus|rice|orchid/.test(s.k)?.9:.55}});
+  let b=null,m=1e9;for(const s of this.ls){const d=Math.hypot(c.x-s.x,c.z-s.z)/s.r-(s==this.lo?.3:0);if(d<m){m=d;b=s}}
+  const a=Math.max(ss(20.3,22.5,t),1-ss(4.5,5,t)),d=ss(3.6,5,t)*(1-ss(7.4,9.4,t)),w=clamp(this.s.mist/1.2,.3,2)*(1-.6*this.s.wind)*(R==0&&G.past?.4:1);
+  if(b!=this.lo){this.la=(this.la||0)-(dt||9)*1.5;if(!this.lo||this.la<=0||G.hold){this.lo=b;this.la=0}}else this.la=Math.min(1,(this.la||0)+(G.hold?1:dt/2.5));const o=this.lo;if(!o)return;
+  u.set(o.x,o.z,o.y,m>14?0:this.la*o.n*(Math.max(a*1.1,d)*w+(this.k=='fog'?.5:0))*.095);if(u.w<.0006)u.w=0;g.set(o.gx,o.gz,o.r)}
+ update(dt){const G=this.G,s=this.s,c=G.cam.position,R=G.ter.region(c.x,c.z);this.low(dt,R);if(this.mode==0){this.left-=dt;if(R!=this.R){if(this.R>=0)this.left=Math.min(this.left,14);this.R=R}if(this.left<=0)this.next(R)}
   const k=1-Math.exp(-dt/this.tau);for(const n in s)s[n]+=(this.to[n]-s[n])*k;
   const cold=ss(420,560,c.y)*(R==1?.6:1),rn=Math.max(s.rain,cold*(.22+.3*s.gloom));this.wet=clamp(this.wet+(s.rain>.12?dt/16*(.4+s.rain):-dt/75));U.uWet.value=this.wet;U.uRain.value=s.rain*(1-cold);
   const w=U.uTime.value,gu=.75+.35*Math.sin(w*.31)+.2*Math.sin(w*.83+1);U.uWind.value.set(.86*s.wind*gu,.42*s.wind*(gu*.7+.3));

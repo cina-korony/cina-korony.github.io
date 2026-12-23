@@ -1,4 +1,4 @@
-import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=f679c46c';import{rng,lerp,clamp}from'./util.js?v=f679c46c';
+import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=c34b653e';import{rng,lerp,clamp}from'./util.js?v=c34b653e';
 // СТОЛИЦЯ: замок Кідреїв і Нижнє місто. Два шари: старий італійський (теплий камінь, тиньк, теракота) і темна північна готика Кідреїв поверх нього
 const P2=Math.PI/2,WA=[1.13,1.02,.85],OC=[1.10,.98,.78],RO=[1.08,.90,.82],TE=[1.05,.81,.67],CR=[1.18,1.12,.98],MA=[1.30,1.29,1.24],IR=[.40,.40,.44],SD=[.74,.77,.90],PCC=[.24,.23,.25],BLK=[.17,.16,.17],GRN=[.50,.72,.56],BLU=[.52,.66,.82],BRN=[.78,.60,.48],LF=[.50,.88,.52],OAK=[.62,.54,.50];
 // ---- отвори
@@ -47,7 +47,8 @@ const ch=(b,x,y,z,h,w=.9,l=L.RU,t=DK2)=>{b.box(x,y,z,w,h,w,l,t);if(!b.lod){b.box
 // портокулліс: ґрати на +z від y0 до y1
 const pc=(b,w,y0,y1)=>{if(b.lod)return b;const n=Math.round(w/.8);for(let k=0;k<=n;k++){const X=-w/2+k*w/n;b.fine?b.beam([X,y0,0],[X,y1,0],.13,L.MT,PCC):b.q(X,y0,0,.13,y1-y0,L.MT,PCC);if(b.fine)b.cyl(X,y0-.35,0,.02,.09,.36,4,L.MT,PCC)}for(let Y=y0+.3;Y<y1;Y+=.85)b.fine?b.beam([-w/2,Y,0],[w/2,Y,0],.12,L.MT,PCC):b.q(0,Y,.01,w,.12,L.MT,PCC);return b};
 // ланцюг
-const cn=(b,a,c)=>b.fine?rope(b,a,c,.25,10,.2,L.MT,IR):b.beam(a,c,b.lod?.3:.2,L.MT,IR);
+// ланцюг: ланки по черзі пласкі й на ребрі
+const cn=(b,a,c)=>{const K=[.34,.34,.38];if(!b.fine){b.beam(a,c,b.lod?.22:.15,L.MT,K);return}const D=[0,1,2].map(i=>c[i]-a[i]),q=Math.hypot(...D),d=D.map(v=>v/q),n=Math.round(q/.52),h=Math.hypot(d[0],d[2])||1,s=[-d[2]/h,0,d[0]/h],u=[s[1]*d[2]-s[2]*d[1],s[2]*d[0]-s[0]*d[2],s[0]*d[1]-s[1]*d[0]],P=(t,v,w)=>[0,1,2].map(i=>a[i]+D[i]*t+v[i]*w-(i==1?Math.sin(t*3.14159)*q*.018:0));for(let k=0;k<n;k++){const v=k%2?s:u,t0=(k-.12)/n,t1=(k+1.12)/n;for(const e of[-1,1])b.beam(P(t0,v,e*.11),P(t1,v,e*.11),.075,L.MT,K);b.beam(P(t1,v,-.13),P(t1,v,.13),.075,L.MT,K)}};
 // кругла вежа Кідреїв: старе тепле каміння внизу, темна кладка вище, машикулі, зубці, шпиль
 function dt(b,r,h,o={}){const{cone=0,s=14,base=.34,fd=9,win=4,wt:gl=L.WI,ov=1.17,dorm=2,l=L.DS,t=W1,bl=L.ST,btn=WA,cr=1}=o,hb=h*base;
  b.cyl(0,-fd,0,r*1.22,r*1.08,fd+2.6,s,bl,btn,{nt:1});b.cyl(0,2.6,0,r*1.08,r*1.03,hb-2.6,s,bl,btn,{nt:1});if(!b.lod)b.cyl(0,hb-.4,0,r*1.08,r*1.08,.5,s,L.ST,CR);b.cyl(0,hb,0,r,r*.97,h-hb-1.7,s,l,t,{nt:1});b.cyl(0,h-1.7,0,r*.97,r*ov,1.7,s,l,t,{nt:1});b.cyl(0,h,0,r*ov,r*ov,1,s,l,t,{top:L.PV});
