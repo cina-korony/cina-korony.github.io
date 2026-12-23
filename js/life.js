@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,LIGHT,SHADOW,mat}from'./shader.js?v=ffa6c8c5';import{rng,hash,clamp,lerp,ss}from'./util.js?v=ffa6c8c5';import{SMOKE,FIRE,CASTLE}from'./build.js?v=ffa6c8c5';import{Folk,Bones,Rig,Herd,twin,DUR,sq,bit,PI,TAU}from'./folk.js?v=ffa6c8c5';import{Beasts,COATS,SPEC,BSP,bdur,wdur}from'./beasts.js?v=ffa6c8c5';import{Carts,sea}from'./carts.js?v=ffa6c8c5';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,LIGHT,SHADOW,mat}from'./shader.js?v=a245c8ed';import{rng,hash,clamp,lerp,ss}from'./util.js?v=a245c8ed';import{SMOKE,FIRE,CASTLE}from'./build.js?v=a245c8ed';import{Folk,Bones,Rig,Herd,twin,DUR,sq,bit,PI,TAU}from'./folk.js?v=a245c8ed';import{Beasts,COATS,SPEC,BSP,bdur,wdur}from'./beasts.js?v=a245c8ed';import{Carts,sea}from'./carts.js?v=a245c8ed';
 const inst=(g,o)=>{const h=new T.InstancedBufferGeometry();for(const k in g.attributes)h.setAttribute(k,g.attributes[k]);h.setIndex(g.index);let n=0;for(const[k,[a,s]]of Object.entries(o)){h.setAttribute(k,new T.InstancedBufferAttribute(a,s));n=a.length/s}h.instanceCount=n;return h};
 const quad=()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);return g};
 const add=(G,m,ro)=>{m.frustumCulled=false;if(ro)m.renderOrder=ro;G.sc.add(m);return m};
@@ -14,7 +14,7 @@ export const NM={
  palace:/^(palace|castle_j|hall_n|n_keep|n_cust|h_goten|e_akp|e_ekh|e_hall|e_guar|k_twh)$/,
  holy:/^(church|e_chap|e_abch|k_chu|shrine|pagj|pago|n_pagw|n_temp|h_hondo|h_shin)$/, wayside:/^(n_shri|k_shr|e_shr|h_hoko)$/,
  bench:/^(k_benc|e_bnch)$/, table:/^k_tbl$/, hitch:/^k_hit$/, graze:/^e_hors$/, fold:/^e_shp$/, board:/^(k_not|e_note|n_note)$/, laun:/^(e_laun|k_lau)$/, coop:/^e_coop$/, kennel:/^k_ken$/,
- post:/^(wtow|n_guard|n_watc|e_barr|n_barr)$/, tent:/^(k_tnt|tent)$/, mill:/^(e_mill|k_wml|windmill|n_whee|h_suis)$/,
+ post:/^(wtow|n_guard|n_watc|e_barr|n_barr)$/, tent:/^(k_tnt|e_tnt|tent)$/, mill:/^(e_mill|k_wml|windmill|n_whee|h_suis)$/,
  saw:/^e_saw$/, wood:/^(k_wod|e_wood)$/, tea:/^(h_cha|n_teab)$/, cart:/^(k_crt|n_cart|e_cart2?)$/, stage:/^(n_stag|h_kabu)$/,
  pond:/^(e_pond|n_rosg|lotus)$/, wet:/^(e_pond|h_onse|h_hasu)$/, ship:/^(cog|junk|boat|s_wase|s_fish|s_seki|s_ferry|n_boat)$/};
 // продавець: відступ углиб від середини яток; решта -.45
@@ -128,7 +128,7 @@ export class Life{
  ships(){const G=this.G,R=this.R,t=G.town;this.sh=[];let g=0;const L=[...t.mv.cog.map(i=>['cog',i]),...t.mv.junk.map(i=>['junk',i])];for(const[k,i]of L){for(let q=0;q<4000;q++){const x=(R()-.5)*11000,z=(R()-.5)*8200,r=320+R()*420;if(k=='junk'&&x<200)continue;if(k=='cog'&&x>1800)continue;if(this.sh.some(s=>Math.hypot(s.x-x,s.z-z)<s.r+r+200))continue;let ok=true;for(let a=0;a<20&&ok;a++)for(const e of[1,.8,1.2])if(G.ter.coast(x+Math.cos(a*.314)*r*e,z+Math.sin(a*.314)*r*.7*e)>-62){ok=false;break}if(!ok)continue;this.sh.push({k,i,x,z,r,a:R()*6.28,v:(R()<.5?-1:1)*6});break}}}
  // ======== ОСЕРЕДКИ: кожне поселення, дорога чи пасовище збираємо, лише коли гравець наближається
  plan(){const W=this.G.W;this.zn=[];const wy={};for(const w of W.ways)(wy[w.s]??=[]).push(w);
-  for(const s of W.sites){if(/^(peak)$/.test(s.k))continue;const y=s.id=='nest'?W.nest:s.id=='mill'?W.mill:null;const r=(s.r||40)+(wy[s.id]?60:0);this.zn.push({id:s.id,s,x:s.x,z:s.z,r:r*1.25,ways:wy[s.id]||[],mk:{rose:this.rose,grave:this.grave,wagon:this.wagon,castle:this.castle}[s.id]||this.town,seed:s.id.split('').reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)})}
+  for(const s of W.sites){if(/^(peak)$/.test(s.k))continue;const y=s.id=='nest'?W.nest:s.id=='mill'?W.mill:null;const r=(s.r||40)+(wy[s.id]?60:0);this.zn.push({id:s.id,s,x:s.x,z:s.z,r:r*1.25,ways:wy[s.id]||[],mk:{rose:this.rose,grave:this.grave,wagon:this.wagon,castle:this.castle,outpost:this.outpost,inn:this.inn,innS:this.swap}[s.id]||this.town,seed:s.id.split('').reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)})}
   const near=(x,z)=>{let b=null,d=70;for(const s of W.sites){if(/^(rose|grave|wagon|onsen)$/.test(s.id))continue;const q=hypot(s.x-x,s.z-z);if(q<d){d=q;b=s.id}}return b};
   W.roads.forEach((r,i)=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<r.length;k+=2){x0=min(x0,r[k]);x1=max(x1,r[k]);z0=min(z0,r[k+1]);z1=max(z1,r[k+1])}this.zn.push({id:'road'+i,road:r,a:near(r[0],r[1]),b:near(r[r.length-2],r[r.length-1]),x:(x0+x1)/2,z:(z0+z1)/2,hx:(x1-x0)/2,hz:(z1-z0)/2,r:0,mk:this.road,seed:i*77+5})});
   // дика природа: сітка клітин 400 м
@@ -397,6 +397,24 @@ export class Life{
   const H=(x,Z)=>this.G.ter.h(x,Z),C=[];// коней ставимо там, де рівно й вільно
   for(let k=0;k<80;k++){const e=k*2.4,d=4.4+k*.075;gr.wor(y,i,cos(e)*d,sin(e)*d);const x=gr.wx,Z=gr.wz;if(gr.free(x,Z,1)&&z.P.every(q=>hypot(q.x-x,q.z-Z)>3.1))C.push([x,Z,abs(H(x+1.2,Z)-H(x-1.2,Z))+abs(H(x,Z+1.2)-H(x,Z-1.2))+d*.03])}C.sort((a,b)=>a[2]-b[2]);const D=C[0]?[C[0],C.find(c=>hypot(c[0]-C[0][0],c[1]-C[0][1])>2.4)]:[];
   for(const[c,q]of[[D[0],2.4],[D[1],1.1]])if(c){gr.wx=c[0];gr.wz=c[1];z.A.push(this.animal('horse',gr.wx,gr.wz,yw+q,R,{r:0,still:1,ci:4,op:bit(5)}))}yield}
+ // затриманий обоз на заставі: вози на узбіччі, торговці сперечаються за простій, збирач пише в книгу
+ *outpost(z){yield*this.town(z);if(this.past)return;const O=this.G.W.obz;if(!O)return;const gr=this.gr,ter=this.G.ter,R=rng(z.seed+31),D={h0:5.5,h1:21.5},m=t=>{const p=person(R,0,t||'',{w:false});p.a=.1+R()*.5;return p};
+  for(let k=0;k<O.length/3;k++){const x=O[k*3],Z=O[k*3+1],a=O[k*3+2],S=sin(a),C=cos(a),at=(l,f)=>[x+C*l+S*f,Z-S*l+C*f],y=ter.h(x,Z);yield*gr.warm(x,Z,12);z.V.push({v:'wagon',x,z:Z,y,yaw:a,op:[3,5,2,1][k%4],sd:R()});for(const e of[-.55,.55])z.A.push(this.animal('horse',...at(e,3.5),a,R,{r:0,still:1,op:bit(2,5),ci:k%3}));
+   if(k==1)z.P.push({x:at(0,1.4)[0],z:at(0,1.4)[1],y:y+.88,yaw:a,p:m(),set:['drive'],h0:5.5,h1:21});const P=(l,f,q,p,s,o)=>{const[X,Q]=at(l,f);return this.spot(z,X,Q,a+q,p,s,{...D,m:.2,...o})};
+   if(k==0){P(-2.0,1.2,PI/2,this.sentry(R,0),['work','stand'],{h0:0,h1:24});P(-2.1,-1.0,PI/2+.3,m(),['hips','talk'])}if(k==1){P(-2.3,.3,-.6,m(),['talk','stand']);P(-3.0,1.7,2.4,m(),['hear','talk'])}if(k==2){P(2.0,.4,-PI/2,m('work'),['work','hold']);P(-1.9,-1.4,.4,m(),['rest','stand'])}if(k==3){P(2.2,-1.9,1.2,m('work'),['sitG']);z.A.push(this.animal('dog',...at(3.0,-1.2),a+2,R,{r:0,still:1,m:'lie'}))}yield}
+  const[A]=this.near(/^e_toll$/,z.s.x,z.s.z,60);if(A){const[y,i]=A,f=y.P[i*4+3],w=(l,b)=>{gr.wor(y,i,l,b);return[gr.wx,gr.wz]},g=(l,b,q,p,s,o)=>{const[X,Q]=w(l,b);this.spot(z,X,Q,f+q,p,s,{any:1,...o})};
+   const c=person(R,0,'noble',{w:false});c.a=.55;g(.05,-.52,0,c,['work','stand'],{h0:6,h1:21});g(-2.8,.25,.2,this.sentry(R,0),['guard'],{});g(.45,1.35,PI-.1,m(),['talk','hips'],D);g(-.75,1.6,PI+.35,m(),['hear','talk'],D);g(1.6,2.3,PI+.5,m(),['stand','hips'],D)}yield}
+ // хтось чужий у каптурі: чорний плащ, обличчя в тіні
+ shade(R,s){const p=person(R,0,'',{w:false});p.k='em';p.c=[sq(.030,.030,.034),sq(.022,.022,.026),sq(.42,.29,.21),sq(.014,.012,.011)];p.op=bit(1,4);p.fo=bit(1,5);p.a=0;p.s=1.02;p.kit=bit(20);if(s)p.sign=s;return p}
+ // заїжджий двір: двоє незнайомців розпитують конюха про гвардію, третій стереже коней
+ *inn(z){yield*this.town(z);if(this.past)return;const gr=this.gr,s=z.s,R=rng(z.seed+7);yield*gr.warm(s.x+12,s.z+4,30);
+  const two=(x,Z,p,X,Q,q,a,b)=>{const f=atan2(X-x,Q-Z);const u=this.spot(z,s.x+x,s.z+Z,f,p,a,{h0:7,h1:23,m:.15}),v=this.spot(z,s.x+X,s.z+Q,f+PI,q,b,{h0:7,h1:23,m:.15});return u&&v};
+  for(const[x,Z]of[[14,12.5],[13,9.5],[15.5,14],[4,11]])if(two(x,Z,this.shade(R),x-1.25,Z+.5,person(R,0,'work',{w:false}),['talk','stand','talk'],['hear','rest','hips'])){this.spot(z,s.x+x+.55,s.z+Z+1.15,atan2(-1.8,-.6),this.shade(R),['cross','hear'],{h0:7,h1:23,m:.15});break}
+  for(const[x,Z]of[[15,-1],[14,1.5],[17,3]])if(two(x,Z,this.shade(R),x+.5,Z-1.3,person(R,0,'',{w:true}),['stand','talk'],['hear','stand']))break;
+  let c=0;for(const[x,Z]of[[-3,12],[-6,12.5],[1,13.5],[-9,13]])if(c<2&&gr.free(s.x+x,s.z+Z,1)){z.A.push(this.animal('horse',s.x+x,s.z+Z,2.7+c*.2,R,{r:0,still:1,ci:c?4:0,op:bit(2,5)}));c++}yield}
+ // двір біля тракту: північани здають плащі з гербом і беруть прості ханьфу та капелюхи
+ *swap(z){yield*this.town(z);if(this.past)return;const gr=this.gr,R=rng(z.seed+9),[A]=this.near(/^n_tail$/,z.s.x,z.s.z,60);if(!A)return;const[y,i]=A,f=y.P[i*4+3],g=(l,b,q,p,s,o)=>{gr.wor(y,i,l,b);this.spot(z,gr.wx,gr.wz,f+q,p,s,{any:1,h0:6,h1:21.5,...o})};
+  g(.1,-.12,0,person(R,1,'rob',{w:true}),['work','talk','bow']);const a=person(R,0,'guard',{w:false});a.a=0;a.op=bit(4);g(.55,2.1,PI,a,['hold','stand']);g(-.75,2.3,PI-.25,this.sheikh(R),['talk','hips']);const c=person(R,1,'rob',{w:false});c.op=bit(6);g(1.9,2.9,PI+.9,c,['stand','rest']);yield}
  *grave(z,s=z.s){const gr=this.gr,R=rng(z.seed);z.g=1;z.lanes=[];if(this.past)return;yield*gr.warm(s.x,s.z,30);const[A]=this.near(/^n_grav$/,s.x,s.z,30);if(!A)return;const[y,i]=A,O={h0:5,h1:22,any:1};
   // колода від (647.1,268.9) до (650.6,269.3): верх беремо з моделі
   const lx=648.75,lz=269.08;gr.loc(y,i,lx,lz);const H=gr.top(y,gr.lx,gr.lz,.1,1.3),Y=this.G.ter.h(lx,lz),top=H!=null?y.P[i*4+1]+H*y.S[i*4+1]:Y+.42;

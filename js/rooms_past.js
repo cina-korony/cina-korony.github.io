@@ -1,4 +1,4 @@
-import{K,L,W1,DK,WH,lathe,rng}from'./rkit.js?v=ffa6c8c5';import{stick,cup,loaf,basket,flat,lid,runner,shelfRow}from'./rooms.js?v=ffa6c8c5';
+import{K,L,W1,DK,WH,lathe,rng}from'./rkit.js?v=a245c8ed';import{stick,cup,loaf,basket,flat,lid,runner,shelfRow}from'./rooms.js?v=a245c8ed';
 // Старий палац Естравеля, до всіх подій: італійський лад зі слів авторки книжки
 const WS=Math.PI/2,ES=-Math.PI/2,NO=0,SO=Math.PI,MB=[1.42,1.40,1.33],CR=[1.22,1.15,1.0],GD=[1.45,1.05,.45],OL=[.62,.50,.42],TC=[.95,.40,.24],TEAL=[.16,.36,.40],{cos,sin,PI}=Math;
 // напівкругла арка в прямокутному прорізі: кути, софіт, лиштва з замковим каменем

@@ -1,4 +1,4 @@
-import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=ffa6c8c5';import{rng,lerp,clamp}from'./util.js?v=ffa6c8c5';
+import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=a245c8ed';import{rng,lerp,clamp}from'./util.js?v=a245c8ed';
 // НАНЬҐО. Тони дахів: сіро-зелена, бура, синювато-сіра, мохова, глиняна черепиця — містам; золото — палацу; лазур — лише «Лазурній розі»
 export const RT=[1.05,1.12,1.02],YT=[1.52,1.08,.38],GT=[.72,.90,.77],BT=[.62,.78,1.05];
 const RA=[.86,.93,.85],RB=[.95,.80,.67],RG=[.80,.82,.85],RM=[.76,.86,.68],RC=[1.02,.77,.60],AZ=[.42,.90,1.42],RK=[.62,.64,.68],
@@ -116,7 +116,16 @@ function bigRose(b,x,y,z,s){b.push(x,y,z,0,s);const g=b.lod?20:b.fine?36:20;if(!
  if(!b.lod)gla(b,0,0,.5,[[.02,.0]],3,LAZ);for(let k=0;k<(b.lod?0:7);k++){const a=k*.95,c=a+1.1,q=.05+k*.017;gp(b,[[Math.cos(a)*q,Math.sin(a)*q,.5],[Math.cos(c)*q,Math.sin(c)*q,.5],[Math.cos(c)*q*1.35,Math.sin(c)*q*1.35,.62],[Math.cos(a)*q*1.35,Math.sin(a)*q*1.35,.62]],mu(LRO,k%2?1.15:.4),[Math.cos(a)*.6,Math.sin(a)*.6,.6])}return b.pop()}
 // чотири «крила» жердин для навісів і сушарень
 const posts=(b,P,h,r=.07,l=L.PL,t=BAM,y=-.6)=>{for(const[x,z]of P)b.cyl(x,y,z,r,r*.9,h-y,b.lod?3:5,l,t,{nt:1});return b};
-const BAM=[.88,.82,.50],BAW=[1.2,1.1,.66];
+export const tail=(b,crest)=>{posts(b,[[-2.4,-1.3],[2.4,-1.3],[-2.4,1.3],[2.4,1.3]],2.6,.07,L.PL,BAM);const n=b.lod?2:6;for(let k=0;k<n;k++){const u=-2.7+5.4*k/n,e=-2.7+5.4*(k+1)/n,t=k%2?[.95,.90,.78]:[.36,.62,.60],P=[[u,2.45,1.75],[e,2.45,1.75],[e,3.05,-1.6],[u,3.05,-1.6]];b.poly(P,L.CT,t);b.poly(P.map(p=>[p[0],p[1]-.03,p[2]]).reverse(),L.CT,t)}
+ b.box(0,-.3,.75,2.5,1.05,.8,L.WD,TB);if(b.lod){b.box(-.2,1,-.9,4.2,1.1,.12,L.CT,[.7,.72,.70]);return b}
+ // ханьфу: рукави розкинуті на жердині, поли донизу, пояс
+ const H=[[.92,.88,.76],[.42,.60,.56],[.62,.44,.36],[.38,.44,.58],[.86,.70,.44]];b.beam([-2.4,2.12,-.95],[2.4,2.12,-.95],.05,L.PL,BAM);const o=b.spin;b.spin=4;for(let k=0;k<(b.fine?5:3);k++){const x=-1.9+k*(b.fine?.95:1.8),t=H[k],z=-.90,d=t.map(v=>v*.55),q=(P,c,e=0)=>{P=P.map(([a,c])=>[x+a,c,z+e]);b.poly(P,L.CT,c,null,[0,0,1]);b.poly(P.map(p=>[p[0],p[1],p[2]-.04]).reverse(),L.CT,c,null,[0,0,-1])};q([[-.24,.55],[.26,.55],[.16,2.05],[-.16,2.05]],t);q([[-.46,1.55],[-.16,1.62],[-.14,2.08],[-.46,2.10]],t);q([[.16,1.62],[.46,1.55],[.46,2.10],[.14,2.08]],t);q([[-.17,1.36],[.17,1.36],[.17,1.46],[-.17,1.46]],d,.012);if(b.fine)q([[-.03,1.46],[.05,1.46],[.10,2.06],[-.10,2.06],[-.07,1.98]].slice(0,4),d,.014)}b.spin=o;
+ // доулі: стосом на прилавку й на стовпчику
+ const h=(x,y,z,s)=>b.cone(x,y,z,.36*s,.24*s,b.fine?12:7,L.TH,[1.15,1.05,.72]);for(let k=0;k<3;k++)h(-.75,.75+k*.09,.72,1);h(-.05,.75,.80,.9);for(const y of[1.15,1.55,1.95])h(2.42,y,1.36,.8);
+ // здані плащі: складені темно-сині й один розправлений, на грудях чорний кіт
+ for(let k=0;k<3;k++)b.box(.75,.75+k*.09,.74,.62,.085,.46,L.CT,[[.16,.20,.34],[.22,.26,.40],[.14,.17,.28]][k]);b.push(-2.62,0,.1,-HP2);const c=[.17,.21,.36];b.poly([[-.55,.38,.02],[.55,.38,.02],[.26,1.98,.02],[-.26,1.98,.02]],L.CT,c,null,[0,0,1]);b.poly([[.55,.38,-.02],[-.55,.38,-.02],[-.26,1.98,-.02],[.26,1.98,-.02]],L.CT,c,null,[0,0,-1]);if(crest)for(const e of[1,-1]){const P=[[-.21*e,1.02,.03*e],[.21*e,1.02,.03*e],[.21*e,1.56,.03*e],[-.21*e,1.56,.03*e]];b.poly(P,L.BK,W1,[[0,0],[1,0],[1,1],[0,1]],[0,0,e])}b.beam([-.5,1.98,0],[.5,1.98,0],.045,L.BM);b.pop();
+ if(b.fine){lan(b,2.1,2.45,1.7,.8);b.cyl(-1.7,-.1,.9,.32,.26,.42,8,L.TH,[1,.9,.66]);b.box(-1.7,.26,.9,.4,.12,.3,L.CT,[.55,.42,.36]);b.box(1.7,-.1,1.0,.5,.42,.4,L.WD,TB)}return b};
+const HP2=Math.PI/2,BAM=[.88,.82,.50],BAW=[1.2,1.1,.66];
 const sk=(b,x,y,z,s=1,t=[.84,.75,.60])=>sack(b,x,y,z,s,mu(t,.9));
 // купка товару k у кошику радіуса r
 function heap(b,x,y,z,r,k,h=.12){const u=(k%4)/4+.125,v=1-((k>>2)+1)/4+.125,n=b.fine?8:5;for(let j=0;j<n;j++){const a=j/n*2*PI,c=(j+1)/n*2*PI;b.poly([[x,y+h,z],[x+Math.cos(c)*r,y,z+Math.sin(c)*r],[x+Math.cos(a)*r,y,z+Math.sin(a)*r]],L.MK,[1.1,1.1,1.1],[[u,v],[u+.11*Math.cos(c),v+.11*Math.sin(c)],[u+.11*Math.cos(a),v+.11*Math.sin(a)]])}return b}
@@ -338,6 +347,8 @@ export const T_NAN={
  // бамбуковий тин, 4 м
  n_bfen:b=>{if(b.lod)return b.box(0,-.4,0,4.05,1.5,.06,L.WD,BAW);const n=b.fine?20:8;for(let k=0;k<n;k++)b.box(-2+(k+.5)*4/n,-.4,0,4/n*(b.fine?.82:.95),1.45+.16*Math.sin(k*2.3),.06,L.WD,mu(BAW,.88+.16*((k*7)%5)/5));for(const y of[.25,.8])b.box(0,y,.06,4.05,.08,.06,L.PL,BAM);for(const e of[-1,1])b.cyl(e*1.98,-.6,0,.07,.06,1.9,5,L.PL,BAM)},
  // сушильна рама: шовк або трави
+ // крамничка перевдягання: прості ханьфу на жердині, солом'яні капелюхи, а поруч здані північні плащі з гербом
+ n_tail:b=>tail(b,1),
  n_rack:b=>{posts(b,[[-1.8,-.3],[-1.8,.3],[1.8,-.3],[1.8,.3]],1.9,.05,L.PL,BAM);for(const y of[1.0,1.85])b.beam([-2,y,0],[2,y,0],.06,L.PL,BAM);const C=[[.98,.36,.28],[1.0,.78,.36],[.38,.52,.86],[.94,.90,.82]];const o=b.spin;b.spin=4;for(let k=0;k<(b.lod?2:4);k++){const w=b.lod?1.7:.82,x=b.lod?-.9+k*1.8:-1.4+k*.93;b.poly([[x-w/2,.45,.02],[x+w/2,.45,.02],[x+w/2,1.85,.02],[x-w/2,1.85,.02]],L.CT,C[k],[[0,0],[1,0],[1,1],[0,1]],[0,0,1])}b.spin=o},
  n_ptre:b=>b.lod?(b.cyl(0,-.05,0,.45,.62,.7,4,L.PL,JD),b.cone(-.08,1.3,0,.78,1.5,5,L.IV,[1,1.25,.8])):potree(b,0,-.05,0,1.7,rng(12)),
  n_well:b=>{b.cyl(0,-3,0,1.0,.95,3.85,b.lod?6:10,L.RU,W1,{nt:1});b.cyl(0,.84,0,1.12,1.08,.16,b.lod?6:10,L.PV,WH,{nt:1});b.cyl(0,.4,0,.85,.85,.05,b.lod?6:10,L.MT,[.2,.3,.32]);for(const e of[-1,1])b.box(e*1.2,-.3,0,.18,3,.18,L.BM,DK2);capN(b,0,2.6,0,2.6,1.7,.9,.4,RB,L.TU,1.4);if(!b.lod){b.beam([-1.2,1.9,0],[1.2,1.9,0],.17,L.BM);b.beam([0,1.9,.1],[0,.7,.1],.04,L.BM,[1.2,1,.7]);b.cyl(1.5,-.05,.7,.22,.26,.4,7,L.WD,TB)}},

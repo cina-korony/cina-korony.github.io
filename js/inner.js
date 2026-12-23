@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=ffa6c8c5';import{tiles,bitmap,clamp,lerp,ss}from'./util.js?v=ffa6c8c5';import{RB}from'./rkit.js?v=ffa6c8c5';import{ROOMS}from'./rooms.js?v=ffa6c8c5';import{GUESTS}from'./guests.js?v=ffa6c8c5';import{VM,FA,FB,UB,twin,sq,bit,DUR,fine}from'./folk.js?v=ffa6c8c5';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=a245c8ed';import{tiles,bitmap,clamp,lerp,ss}from'./util.js?v=a245c8ed';import{RB}from'./rkit.js?v=a245c8ed';import{ROOMS}from'./rooms.js?v=a245c8ed';import{GUESTS}from'./guests.js?v=a245c8ed';import{VM,FA,FB,UB,twin,sq,bit,DUR,fine}from'./folk.js?v=a245c8ed';
 // Кімнати всередині будинків. Світло вогню рахується по пікселю, а мʼякі тіні беруться з обʼємної сітки, порахованої при вході;
 // сонце й місяць проходять крізь справжні вікна: плями на підлозі повторюють малюнок вітража
 const ML=12,MW=12;
@@ -9,8 +9,26 @@ bool win(int j,vec3 P,vec3 D,out vec2 q,out float t){vec3 W=uW0[j].xyz;vec2 n=uW
 float shape(int j,vec2 q,float s){float m=smoothstep(1.+s,1.-s,abs(q.y));float lim=1.;if(uW1[j].z>0.){float vs=1.-1.5*uW0[j].w/uW1[j].z,a=clamp((q.y-vs)/(1.-vs),0.,1.);lim=1.-.25*a-.75*a*a;}return m*smoothstep(lim+s,lim-s,abs(q.x));}
 vec3 glass(int j,vec2 q,float lod){float w=uW1[j].w;vec2 u=q*.5+.5;if(w>=1.){vec3 c=textureLod(tAA,vec3(u,10.),lod).rgb;return c*c*4.2;}vec2 b=abs(fract(q*vec2(1.,1.5)+vec2(0.,.25))-.5);float s=.04+lod*.02;return vec3(.92,.96,1.)*smoothstep(.02,.02+s,b.x)*smoothstep(.02,.02+s,b.y);}
 `;
-const FS=n=>HD+`in vec2 vU;in vec3 vP,vN,vT;in float vL;out vec4 o;
+// двір за відчиненим вікном: краєвид за напрямом погляду, тож він «стоїть» надворі й зсувається, коли рухаєшся
+const YARD=/*glsl*/`float tn(vec2 p,float k,int c){return textureLod(tNoise,p,max(0.,log2(k)-.6))[c];}
+float rdg(float x,float f,float s,float k){return tn(vec2(x*f+s,s*1.7),f*k,0)*.62+tn(vec2(x*f*2.7+s,s*.9),f*k*2.7,1)*.28+tn(vec2(x*f*7.+s,s),f*k*7.,2)*.10;}
+float ridge(float x,float f,float s){return rdg(x,f,s,1.);}
+vec3 yard(vec3 d){float x=atan(d.x,-d.z),y=d.y/max(length(d.xz),.05);vec3 sk=uSk,sn=uSunC*uSunK;
+ vec3 c=sk*mix(1.12,.72,clamp(y*1.2,0.,1.));float cl=tn(vec2(x*.22+uTime*.002,y*.55),.55,0);c=mix(c,sk*1.35+sn*.06,smoothstep(.50,.70,cl)*.6*smoothstep(.02,.25,y));
+ float r=.16+.30*(ridge(x,.24,.31)-.36),q=smoothstep(.004,-.004,y-r);float sh=tn(vec2(x*.9+y*.5,y*1.7),1.7,0)*.6+tn(vec2(x*3.1-y*1.4,y*4.3),4.3,1)*.4,sw=smoothstep(.42,.58,sh+(y-r)*1.5+.20);vec3 m=mix(vec3(.30,.33,.40),vec3(.86,.88,.95),sw);c=mix(c,m*(sk*.62+sn*.20*smoothstep(.36,.60,sh)),q);
+ r=.045+.13*(ridge(x,.55,.12)-.40)+.022*abs(fract(x*23.)-.5)+.014*abs(fract(x*41.+.3)-.5);c=mix(c,vec3(.10,.17,.12)*sk*(.8+.5*ridge(x,3.,.2)),smoothstep(.004,-.004,y-r)*.92);
+ float g=-.055+.018*ridge(x,1.1,.5);if(y<g){float k=rdg(x*3.,5.,y*4.,3.);c=mix(vec3(.24,.27,.09),vec3(.44,.36,.13),k)*(sk*.55+sn*.16);}
+ // сусідська хата під черепицею: стіна, дах, димар і віконце, що ввечері світиться
+ {float u=(x-.30)/.26,h=.066-.085*abs(u),b=-.088;float wl=step(abs(u),.80)*step(b,y)*step(y,-.004),rf=step(abs(u),1.)*step(y,h)*step(-.022,y);vec3 L=sk*.50+sn*.10;c=mix(c,vec3(.42)*sk*.5,step(abs(u-.42),.07)*step(y,.078)*step(-.01,y));c=mix(c,mix(vec3(.40,.28,.19),vec3(.62,.52,.40),step(.16,fract(u*4.+.5)))*L,wl);float wn=step(abs(abs(u+.12)-.30),.075)*step(abs(y+.048),.013);c=mix(c,vec3(.10,.11,.13)*sk+vec3(1.7,.92,.34)*smoothstep(.42,.12,dot(sk,vec3(.3333))),wn*step(.10,abs(fract(u*6.67+.8)-.5)));c=mix(c,vec3(.62,.17,.10)*(.8+.35*step(.5,fract(y*150.)))*L,rf);}
+ // тин
+ {float t=y+.13-.012*ridge(x,2.,.8);float pl=step(.34,fract(x*34.));float w=step(abs(t),.052-.026*abs(fract(x*34.)-.67))*pl+step(abs(t-.022),.007)+step(abs(t+.022),.007);c=mix(c,vec3(.30,.20,.13)*(.75+.5*fract(floor(x*34.)*.618))*(sk*.45+sn*.10),min(w,1.));}
+ // старий клен: стовбур і багряне листя, що хитається
+ {float X=x+.42+.006*sin(uTime*.7+y*6.);float tr=smoothstep(.040+.02*y,.036+.02*y,abs(X+.05*y))*step(y,.34);c=mix(c,vec3(.20,.14,.11)*(.6+.8*rdg(X*9.,2.,y,9.))*(sk*.42+sn*.08),tr);vec2 e=vec2(X*1.25,(y-.40)*1.15);float lf=tn(vec2(X*1.9,y*1.9)+.01*sin(uTime*.9),1.9,0)*.6+tn(vec2(X*6.3,y*6.3),6.3,1)*.4;float w=smoothstep(.02,.06,.36-length(e)+(lf-.5)*.55);c=mix(c,mix(vec3(.40,.09,.04),vec3(.92,.34,.08),smoothstep(.35,.68,lf))*(sk*.55+sn*.26*smoothstep(.4,.7,lf)),w);}
+ return c;}
+`;
+const FS=n=>HD+YARD+`in vec2 vU;in vec3 vP,vN,vT;in float vL;out vec4 o;
 void main(){float l=floor(vL+.5);vec2 dx=dFdx(vU),dy=dFdy(vU);vec4 a4,m;if(l<31.5){a4=textureGrad(tAA,vec3(vU,l),dx,dy);m=textureGrad(tAN,vec3(vU,l),dx,dy);}else{a4=textureGrad(tRA,vec3(vU,l-32.),dx,dy);m=textureGrad(tRN,vec3(vU,l-32.),dx,dy);if(l==47.&&m.b<.42)discard;}
+ if(l==63.){o=vec4(yard(vP-uCam),1.);return;}
  vec3 a=a4.rgb;a*=a*vT*vT;vec3 V=uCam-vP;float d=length(V);V/=d;vec3 G0=normalize(vN);if(!gl_FrontFacing)G0=-G0;vec3 N=G0;
  {vec3 p1=dFdx(vP),p2=dFdy(vP);vec3 q2=cross(p2,N),q1=cross(N,p1);vec3 t=q2*dx.x+q1*dy.x,b=q2*dx.y+q1*dy.y;float im=max(dot(t,t),dot(b,b));if(im>0.){im=inversesqrt(im);vec2 n=(m.xy*2.-1.)*1.25;N=normalize(N+t*im*n.x+b*im*n.y);}}
  bool gl=l==10.||l==11.||l==21.;bool pol=l==33.||l==51.,flr=G0.y>.7;float rough=pol?.16:l==29.?.34:l==32.||l==46.?.46:l==42.?.40:l==40.?mix(.8,.22,m.b):l==39.?.55:.86;float sp=pol?.42:l==29.?1.1:l==32.?.22:l==46.?.16:l==42.?.30:l==40.?.10+.5*m.b:l==39.?.12:.03;if(gl){rough=.2;sp=.3;}if(flr)sp+=uWetR*.35;
@@ -76,7 +94,7 @@ export class Inner{
    this.gs=[];if(b.men.length)await this.folk(b.men,sc);
    this.b={lights:b.lights,ob:b.ob.filter(o=>o[8]),fl:b.fl,tri:b.i.length/3};this.R=R;this.id=id;const d=from&&R.doors?.find(d=>d.to==from),s=d?.s??R.spawn;this.pos.set(s[0],s[1],s[2]);this.yaw=this.ty=s[3];this.pitch=this.tp=s[4]??0;this.vel.set(0,0,0);if(!this.on){this.on=true;G.fly.stop();G.fly.vel.set(0,0,0);this.keep=[G.fly.ty,G.fly.tp]}this.onroom?.(id);await this.fade(1);return true}catch(e){console.error(e);this.fade(1);return false}finally{this.busy=false}}
  // ---- люди: кожна кімната пам'ятає своїх
- async folk(M,sc){const F=this.G.life?.fk;if(!F)return;const{person}=await import('./life.js?v=ffa6c8c5'),{rng}=await import('./util.js?v=ffa6c8c5');const H=(k,cap)=>{const h=this.hm[k]??=twin(k=='kit'?F.kit:this.G.q.n=='low'?F.h[k]:fine(k),cap,this.gm);sc.add(h.m);return h};const Q=[];
+ async folk(M,sc){const F=this.G.life?.fk;if(!F)return;const{person}=await import('./life.js?v=a245c8ed'),{rng}=await import('./util.js?v=a245c8ed');const H=(k,cap)=>{const h=this.hm[k]??=twin(k=='kit'?F.kit:this.G.q.n=='low'?F.h[k]:fine(k),cap,this.gm);sc.add(h.m);return h};const Q=[];
   M.forEach((m,i)=>{const R=rng(971+i*37+(m.seed??0)*131+M.length),p=person(R,m.g??0,m.role=='guard'?'guard':m.role=='noble'?'noble':m.role=='monk'?'monk':'',{w:m.w??false});if(m.k)p.k=m.k;if(m.op)p.op=bit(...m.op);p.kit=m.kit?bit(m.kit):0;p.c=[...p.c];if(m.c)p.c[0]=sq(...m.c);if(m.c2)p.c[1]=sq(...m.c2);if(m.sk)p.c[2]=sq(...m.sk);if(m.hr)p.c[3]=sq(...m.hr);if(m.eye!=null)p.sd=(Math.floor(p.sd*13.7)+m.eye)/13.7;if(m.stone||m.cl.includes('sleep'))p.op+=1048576;H(p.k,14);if(p.kit)H('kit',10);this.gs.push({m,p,ly:0,lp:0,s:(m.sc??p.s)*m.s});Q.push(m.x,(m.fl??m.y0)+.035,m.z,m.soft?0:.62)});
   const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,0,-1,-1,0,1,1,0,1,1,0,-1],3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('aQ',new T.InstancedBufferAttribute(new Float32Array(Q),4));g.instanceCount=M.length;const b=this.bl=new T.Mesh(g,this.bm);b.frustumCulled=false;b.renderOrder=1;sc.add(b)}
  crowd(dt){const F=this.G.life?.fk;if(!F||!this.gs)return;const t=U.uTime.value,c=this.pos,e=1-Math.exp(-dt*2.6);for(const g of this.gs){const{m,p}=g;let cn,ph;if(m.cl.length>1){const u=t/7.2+p.sd*9,k=Math.floor(u);ph=u-k;const h=Math.sin(k*12.9898+p.sd*78.233)*43758.5453;cn=m.cl[Math.floor((h-Math.floor(h))*m.cl.length)]}else{cn=m.cl[0];ph=m.still??t/(DUR[cn]??7)+p.sd*7}const cl=(m.ch&&F.ch[cn])||F.cl[cn]||F.cl.stand;

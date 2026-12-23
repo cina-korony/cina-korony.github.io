@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=ffa6c8c5';import{past,ADD}from'./build.js?v=ffa6c8c5';import{rng,hash,clamp,lerp,ss}from'./util.js?v=ffa6c8c5';import{GG,FIELD,MEADOW,fieldAt,inTer,fieldEdges}from'./terrain.js?v=ffa6c8c5';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=a245c8ed';import{past,ADD}from'./build.js?v=a245c8ed';import{rng,hash,clamp,lerp,ss}from'./util.js?v=a245c8ed';import{GG,FIELD,MEADOW,fieldAt,inTer,fieldEdges}from'./terrain.js?v=a245c8ed';
 // види: 0 ялина 1 дуб 2 береза 3 клен 4 сосна 5 сухе 6 бамбук 7 сакура 8 кущ 9 верба
 // 10 кипарис 11 старий велетень-клен 12 мертве дерево 13 очерет 14 крива східна сосна 15 колода й пень із папороттю 16 квітучий кущ 17 копиця
 const SP=[{h:19,r:4.6},{h:14.5,r:6.6},{h:15.5,r:3.9},{h:12.5,r:5.4},{h:18,r:4.6},{h:10,r:4.6},{h:11.5,r:3.6},{h:8.4,r:5.4},{h:2.3,r:1.8},{h:11.5,r:6.6},{h:15,r:1.35},{h:18,r:10.5},{h:12,r:3.4},{h:2.5,r:1.1},{h:9.5,r:4.8},{h:1.5,r:3.2},{h:1.7,r:1.5},{h:2.9,r:1.5}];

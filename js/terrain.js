@@ -1,9 +1,10 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=ffa6c8c5';import{clamp,lerp,ss}from'./util.js?v=ffa6c8c5';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=a245c8ed';import{clamp,lerp,ss}from'./util.js?v=a245c8ed';
 export const N=2048,M=1536,C=6.25,GG='1.75'; // GG: яскравість землі відносно дерев і будинків
 // Клапті полів, спільні для землі, трави й посадок (JS-двійник нижче). Великі блоки мають свій напрям і розмір ділянок, межі м'яко вигнуті
 // рисові тераси на схилах півдня: x,z,півосі,висота сходинки. Ті самі зони, що terraces у tools/geo.mjs
 const TER=[[2356,1575,300,260,6],[660,3780,300,180,6],[-1975,3360,340,260,5],[990,2680,260,200,5],[1460,2980,220,220,4]],f1=v=>v.toFixed(2);
 export const inTer=(x,z)=>TER.some(t=>((x-t[0])/t[2])**2+((z-t[1])/t[3])**2<.80);
+const VF=[-4120,-2520,340]; // біля гірського села клапті дрібні: схил
 export const FIELD=/*glsl*/`
 // t: x — чи тераса, y — рівна сходинка, z — номер клаптя, w — відстань до межі
 vec4 terr(vec2 P,float h){vec2 q;float st=0.;${TER.map(t=>`q=(P-vec2(${f1(t[0])},${f1(t[1])}))*vec2(${(1/t[2]).toFixed(6)},${(1/t[3]).toFixed(6)});if(dot(q,q)<.80)st=${f1(t[4])};`).join('')}if(st<1.)return vec4(0.);
@@ -11,15 +12,15 @@ vec4 terr(vec2 P,float h){vec2 q;float st=0.;${TER.map(t=>`q=(P-vec2(${f1(t[0])}
 struct Fd{float r,e,be,b;vec2 q,c;mat2 R;};
 // цілочисельний хеш і координати від середини блоку: відеокарта (32 біти) і JS (64) рахують однаково
 float ih(ivec2 p){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u;h=(h^(h>>13))*1274126177u;return float((h^(h>>16))&65535u)/65536.;}
-Fd fieldAt(vec2 P,float so){Fd f;vec2 w=P+vec2(sin(P.y*.011+1.3)+.5*sin(P.y*.027),sin(P.x*.009+2.1)+.5*sin(P.x*.023+.7))*8.,bs=so>.5?vec2(230.,180.):vec2(340.,250.),b=w/bs;int iy=int(floor(b.y));float sx=.37*float((iy+3000)%3);b.x+=sx;ivec2 bi=ivec2(int(floor(b.x)),iy);vec2 bf=b-vec2(bi),bc=vec2(float(bi.x)+.5-sx,float(iy)+.5)*bs;f.b=ih(bi);float a=f.b*3.1416,k=fract(f.b*7.3),l=fract(f.b*23.7);f.R=mat2(cos(a),-sin(a),sin(a),cos(a));f.q=f.R*(w-bc);
- vec2 cs=so>.5?vec2(40.+34.*k,20.+16.*l):vec2(74.+76.*k,26.+34.*l),c=floor(f.q/cs),u=f.q/cs-c;f.r=ih(ivec2(c)+bi*17+7);vec2 e=min(u,1.-u)*cs,g=min(bf,1.-bf)*bs;f.e=min(e.x,e.y);f.be=min(g.x,g.y);f.c=(c+.5)*cs*f.R+bc+P-w;return f;}
+Fd fieldAt(vec2 P,float so){Fd f;float sc=so<.5&&distance(P,vec2(${VF[0]}.,${VF[1]}.))<${VF[2]}.?.40:1.;P/=sc;vec2 w=P+vec2(sin(P.y*.011+1.3)+.5*sin(P.y*.027),sin(P.x*.009+2.1)+.5*sin(P.x*.023+.7))*8.,bs=so>.5?vec2(230.,180.):vec2(340.,250.),b=w/bs;int iy=int(floor(b.y));float sx=.37*float((iy+3000)%3);b.x+=sx;ivec2 bi=ivec2(int(floor(b.x)),iy);vec2 bf=b-vec2(bi),bc=vec2(float(bi.x)+.5-sx,float(iy)+.5)*bs;f.b=ih(bi);float a=f.b*3.1416,k=fract(f.b*7.3),l=fract(f.b*23.7);f.R=mat2(cos(a),-sin(a),sin(a),cos(a));f.q=f.R*(w-bc);
+ vec2 cs=so>.5?vec2(40.+34.*k,20.+16.*l):vec2(74.+76.*k,26.+34.*l),c=floor(f.q/cs),u=f.q/cs-c;f.r=ih(ivec2(c)+bi*17+7);vec2 e=min(u,1.-u)*cs,g=min(bf,1.-bf)*bs;f.e=min(e.x,e.y);f.be=min(g.x,g.y);f.c=((c+.5)*cs*f.R+bc+P-w)*sc;f.q*=sc;f.e*=sc;f.be*=sc;return f;}
 `;
 const _h=(x,y)=>{let h=(Math.imul(x,374761393)+Math.imul(y,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))&65535)/65536};
-export function fieldAt(x,z,so){const f=v=>v-Math.floor(v),wx=x+(Math.sin(z*.011+1.3)+.5*Math.sin(z*.027))*8,wz=z+(Math.sin(x*.009+2.1)+.5*Math.sin(x*.023+.7))*8,X=so?230:340,Z=so?180:250,iy=Math.floor(wz/Z),sx=.37*((iy+3000)%3),ix=Math.floor(wx/X+sx),bx=wx/X+sx-ix,by=wz/Z-iy,ox=(ix+.5-sx)*X,oz=(iy+.5)*Z,b=_h(ix,iy),a=b*3.1416,k=f(b*7.3),l=f(b*23.7),c=Math.cos(a),s=Math.sin(a),dx=wx-ox,dz=wz-oz,qx=c*dx+s*dz,qy=-s*dx+c*dz,cx=so?40+34*k:74+76*k,cy=so?20+16*l:26+34*l,ux=Math.floor(qx/cx),uy=Math.floor(qy/cy),px=qx/cx-ux,py=qy/cy-uy,mx=(ux+.5)*cx,my=(uy+.5)*cy;
- return{r:_h(ux+ix*17+7,uy+iy*17+7),e:Math.min(Math.min(px,1-px)*cx,Math.min(py,1-py)*cy),be:Math.min(Math.min(bx,1-bx)*X,Math.min(by,1-by)*Z),b,a,cx:c*mx-s*my+ox+x-wx,cz:s*mx+c*my+oz+z-wz,qx,qy}}
+export function fieldAt(x,z,so){const sc=!so&&Math.hypot(x-VF[0],z-VF[1])<VF[2]?.4:1;x/=sc;z/=sc;const f=v=>v-Math.floor(v),wx=x+(Math.sin(z*.011+1.3)+.5*Math.sin(z*.027))*8,wz=z+(Math.sin(x*.009+2.1)+.5*Math.sin(x*.023+.7))*8,X=so?230:340,Z=so?180:250,iy=Math.floor(wz/Z),sx=.37*((iy+3000)%3),ix=Math.floor(wx/X+sx),bx=wx/X+sx-ix,by=wz/Z-iy,ox=(ix+.5-sx)*X,oz=(iy+.5)*Z,b=_h(ix,iy),a=b*3.1416,k=f(b*7.3),l=f(b*23.7),c=Math.cos(a),s=Math.sin(a),dx=wx-ox,dz=wz-oz,qx=c*dx+s*dz,qy=-s*dx+c*dz,cx=so?40+34*k:74+76*k,cy=so?20+16*l:26+34*l,ux=Math.floor(qx/cx),uy=Math.floor(qy/cy),px=qx/cx-ux,py=qy/cy-uy,mx=(ux+.5)*cx,my=(uy+.5)*cy;
+ return{r:_h(ux+ix*17+7,uy+iy*17+7),e:sc*Math.min(Math.min(px,1-px)*cx,Math.min(py,1-py)*cy),be:sc*Math.min(Math.min(bx,1-bx)*X,Math.min(by,1-by)*Z),b,a,cx:sc*(c*mx-s*my+ox+x-wx),cz:sc*(s*mx+c*my+oz+z-wz),qx:qx*sc,qy:qy*sc}}
 // обхід меж великих блоків: fn(x,z,кут,b блоку,південь?,номер). Тут ростуть живоплоти, дерева й стоять кам'яні огорожі
 export function fieldEdges(ter,fn){const un=(a,b)=>{let x=a,z=b;for(let k=0;k<3;k++){const wx=(Math.sin(z*.011+1.3)+.5*Math.sin(z*.027))*8,wz=(Math.sin(x*.009+2.1)+.5*Math.sin(x*.023+.7))*8;x=a-wx;z=b-wz}return[x,z]};
- const at=(a,b,ang,so)=>{if(Math.max(ter.c(a,b,2),ter.c(a+15,b,2),ter.c(a-15,b,2),ter.c(a,b+15,2),ter.c(a,b-15,2))<.3)return;const[x,z]=un(a,b);if(so&&inTer(x,z))return;if((ter.region(x,z)>0?1:0)!=so||ter.c(x,z,1)>.05)return;const v=ang?un(a+4,b):un(a,b+4);fn(x,z,ang,fieldAt(v[0],v[1],so).b,so,Math.round(a/4)+Math.round(b/4)*7)};
+ const at=(a,b,ang,so)=>{if(Math.max(ter.c(a,b,2),ter.c(a+15,b,2),ter.c(a-15,b,2),ter.c(a,b+15,2),ter.c(a,b-15,2))<.3)return;const[x,z]=un(a,b);if(so&&inTer(x,z)||!so&&Math.hypot(x-VF[0],z-VF[1])<VF[2])return;if((ter.region(x,z)>0?1:0)!=so||ter.c(x,z,1)>.05)return;const v=ang?un(a+4,b):un(a,b+4);fn(x,z,ang,fieldAt(v[0],v[1],so).b,so,Math.round(a/4)+Math.round(b/4)*7)};
  for(const so of[0,1]){const X=so?230:340,Z=so?180:250;for(let iy=Math.floor(-4800/Z);iy<=4800/Z;iy++){for(let a=-6300;a<6300;a+=4)at(a,iy*Z,0,so);const m=.37*(((iy%3)+3)%3);for(let ix=Math.floor(-6300/X);ix<=6300/X+1;ix++)for(let b=iy*Z+4;b<iy*Z+Z;b+=4)at((ix-m)*X,b,Math.PI/2,so)}}}
 // Луки: колір трави за землею, вологою й висотою. dry — суха трава, tall — висока, hea — верес
 export const MEADOW=/*glsl*/`
