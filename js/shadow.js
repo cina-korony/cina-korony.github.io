@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=0a229524';import{clamp}from'./util.js?v=0a229524';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=f679c46c';import{clamp}from'./util.js?v=f679c46c';
 // радіуси двох каскадів залежно від висоти
 // (сходинками по 15 %, щоб сітка тіней не повзла разом із рельєфом під нами)
 const st=(v,b)=>b*Math.pow(1.15,Math.round(Math.log(v/b)/Math.log(1.15)));
@@ -9,4 +9,4 @@ export class Shadows{constructor(G){this.G=G;const n=G.q.sh;this.c=[0,1].map(i=>
    q.left=q.bottom=-rad;q.right=q.top=rad;q.near=1;q.far=2600;q.position.copy(s).multiplyScalar(1300);q.up.copy(up);q.lookAt(0,0,0);q.updateMatrixWorld();const px=2*rad/n,inv=q.matrixWorld.clone().invert(),l=p.applyMatrix4(inv);l.x=Math.round(l.x/px)*px;l.y=Math.round(l.y/px)*px;l.applyMatrix4(q.matrixWorld);q.position.copy(l).addScaledVector(s,1300);
    // l — точка у площині: повертаємо в центр
    q.updateMatrixWorld();q.updateProjectionMatrix();q.matrixWorldInverse.copy(q.matrixWorld).invert();U['uSM'+i].value.copy(this.b).multiply(q.projectionMatrix).multiply(q.matrixWorldInverse);
-   G.trees.shade(q);r.setRenderTarget(c.rt);r.clear();r.render(this.sc,q)}r.setRenderTarget(null)}}
+   if(G.town)for(const y of G.town.ty)y.s1.me.visible=y.s1.n>0&&(i==1||y.near<R[0]*1.75);G.trees.shade(q);r.setRenderTarget(c.rt);r.clear();r.render(this.sc,q)}r.setRenderTarget(null)}}

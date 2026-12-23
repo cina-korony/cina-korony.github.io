@@ -1,4 +1,4 @@
-import{U}from'./shader.js?v=0a229524';import{clamp,ss,lerp,grab}from'./util.js?v=0a229524';
+import{U}from'./shader.js?v=f679c46c';import{clamp,ss,lerp,grab}from'./util.js?v=f679c46c';
 // Звук світу: записані петлі (вітер, прибій, дощ, люд…), окремі голоси (птахи, дзвони, кузня…) і чотири музичні теми.
 // Усе розкодовується один раз; грає лише те, що справді чути в цьому місці.
 const D='data/',rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
@@ -36,7 +36,7 @@ export class Audio{
   if(F.bird?.visible&&F.fl>.32&&this.ready){const p=Math.floor((F.ph+1.2)/(Math.PI*2));if(p!=this.fp){this.fp=p;this.play('flap'+(p&3),{v:clamp(.10+F.fl*.24,.1,.34),pan:rnd(-.1,.1),rate:rnd(.93,1.07)})}}
   if(t-this.t0<.12)return;this.t0=t;const p=G.cam.position,ter=G.ter,W=G.W,wx=G.wx?.s||{rain:0,wind:.35,storm:0},gh=ter.h(p.x,p.z),h=Math.max(0,gh),al=p.y-h,sp=F.speed,co=ter.coast(p.x,p.z),nt=U.uNight.value,R=ter.region(p.x,p.z),land=co>-60,T=G.TOD.t,near=1-ss(40,420,al),low=1-ss(15,150,al);
   // --- музика
-  const w=co<-420&&this.want?this.want:nt>.62&&R!=1?'night':['estravel','nango','hinomori'][R];if(w!=this.want){if(this.cand!=w){this.cand=w;this.wt=t}else if(t-this.wt>(this.want?4:.2)){this.want=w;this.fade(5);this.rest=t+(this.first?3:1.2);this.first=true}}else this.cand=w;if(this.mus&&this.want&&!this.theme&&t>this.rest)this.tune(this.want);
+  const IN=G.inn?.on?G.inn.id:null,rs=W.sites.find(s=>s.id=='rose');const w=IN?/crypt|hideout|detective|cellar/.test(IN)?'':/^(mira|ekhart)/.test(IN)?'estravel':IN=='rose_in'?'rose':'castle':rs&&Math.hypot(rs.x-p.x,rs.z-p.z)<70&&al<60?'rose':co<-420&&this.want?this.want:G.past&&R==0&&Math.hypot(G.site('castle').x-p.x,G.site('castle').z-p.z)<900?'castle':nt>.62&&R!=1?'night':['estravel','nango','hinomori'][R];if(w!=this.want){if(this.cand!=w){this.cand=w;this.wt=t}else if(t-this.wt>(IN||this.wi?.5:this.want?4:.2)){this.wi=IN;this.want=w;this.fade(IN?2.2:5);this.rest=t+(IN?1:this.first?3:1.2);this.first=true}}else this.cand=w;if(this.mus&&this.want&&!this.theme&&t>this.rest)this.tune(this.want);
   if(!this.ready)return;
   // --- місце
   let S=null,sd=9;for(const s of W.sites){const d=Math.hypot(s.x-p.x,s.z-p.z)/Math.max(70,s.r);if(d<sd){sd=d;S=s}}const inT=1-ss(.75,1.5,sd),big=/^(city|port|castle)/.test(S?.k||''),vil=/^vil|port|inn|manor|mill/.test(S?.k||'');
@@ -75,6 +75,14 @@ export class Audio{
    if(/port|ferry|mill|dock/.test(S.k+S.id)&&E('creak',6,16))this.play(pick(['creak0','creak1']),{...at(.7),v:.4,rate:rnd(.8,1.1)});
    if(/^port/.test(S.k)&&E('ship',30,80))this.play('shipb',{...at(),v:.4});
    if(R==0&&S.id=='castle'&&nt>.4&&E('crow',14,45))this.play('caw'+(Math.random()*4|0),{...at(),v:.22,rate:rnd(.85,.95)});
+   // звуки з книжки: ріг, ланцюги мосту, клинки, віконниця Східної вежі, копита, віз
+   if(S.id=='castle'){const w=(x,z,y=6)=>{const c=Math.cos(-(S.dir||0)),k=Math.sin(-(S.dir||0));return{x:S.x+x*c+z*k,z:S.z-x*k+z*c,y:(S.top??S.y)+y}},M=G.sndAt||{};
+    if((T>5&&T<7.4||T>18&&T<20.2)&&E('horn',50,150))this.play('horn',{...w(0,0,40),v:.42,ref:170});
+    if(!G.past&&E('chain',45,130))this.play('chain',{...w(...(M.gate||[113,0,3])),v:.5,ref:50});
+    if(dayB>.5&&E('clash',9,30))this.play('clash'+(Math.random()*2|0),{...w(...(M.drill||[58,35,2])),v:.38,rate:rnd(.93,1.07)});
+    if(!G.past&&wd>.36&&E('shut',9,34))this.play('shut',{...w(...(M.etower||[-85,45,30])),v:.45,rate:rnd(.9,1.08)});
+    if(E('neigh',30,100))this.play('neigh',{...w(...(M.stable||[72,-46,2])),v:.32,rate:rnd(.9,1.08)})}
+   if((big||vil)&&R<2&&T>5.5&&T<22&&E('hoof',14,44)){const o=at(.8);this.play('hoof',{...o,v:.34,rate:rnd(.94,1.1)});if(Math.random()<.45)this.play('cart',{...o,v:.36,at:.5,rate:rnd(.92,1.06)})}
    if(S.id=='manor'&&E('crow',6,20))this.play('caw'+(Math.random()*4|0),{...at(),v:.3,rate:rnd(.85,1)});
    if(R==0&&(big||/^vil|clinic|abbey/.test(S.k+S.id))&&E('bell',38,95)){const n=big?3+Math.random()*3|0:2;for(let i=0;i<n;i++)this.play(big?'bell':'bell2',{x:S.x,z:S.z,y:S.y+25,v:.5,ref:90,at:i*(big?2.9:1.9)})}
    if(R>0&&(big||/shrine|lotus|pagoda|orchid|temple/.test(S.k+S.id))){if(E('gong',40,100))this.play('gong',{x:S.x,z:S.z,y:S.y+12,v:.55,ref:90});if(E('chime',8,24))this.play('chime',{...at(.5),v:.3,rate:rnd(.94,1.06)})}}

@@ -1,4 +1,4 @@
-import{K,L,W1,DK,DK2,GOLD,WH,lathe,prism,pipe,rope,steps,rng}from'./rkit.js?v=0a229524';
+import{K,L,W1,DK,DK2,GOLD,WH,lathe,prism,pipe,rope,steps,rng}from'./rkit.js?v=f679c46c';
 // Кімнати. Осі як у світі: x — схід, z — південь, тому сонце заходить у західні вікна. box — межі, spawn — [x,y,z,поворот,нахил]
 const WS=Math.PI/2,ES=-Math.PI/2,NO=0,SO=Math.PI;// напрям стіни, що дивиться всередину: західна, східна, північна, південна
 const ST=[.92,.92,.95],SD=[.74,.74,.78],IR=[.24,.24,.26],DW=[.62,.52,.46],BL=[.30,.38,.52],SIL=[1.25,1.27,1.32],BRZ=[1.15,.86,.42];
@@ -381,5 +381,8 @@ build(b){const B=this.box,CH=[.20,.18,.17];flat(b,B,L.PL,[.36,.30,.25]);
 });
 export const DOOR={yard:{uk:'Двір',ru:'Двор'},out:{uk:'Надвір',ru:'Наружу'}};
 // входи знадвору: k — кімната, site — місце, o — зсув у осях місця (x, y, z; для замку y рахується від плато)
-export const ENT=[{k:'hall',site:'castle',o:[0,4,0]},{k:'mira_in',site:'mira',o:[0,2.4,0]},{k:'rose_in',site:'rose',o:[0,3,0]},{k:'ekhart_in',site:'ekhart',o:[0,3,0]},{k:'cellar',site:'manor',o:[0,1.5,0]}];
+export const ENT=[{k:'chambers',site:'castle',o:[-10.3,9.3,-14]},{k:'hall',site:'castle',o:[16.3,8.5,-27.4]},{k:'cathedral',site:'castle',o:[35.6,8.6,48]},{k:'kitchen',site:'castle',o:[42.6,1.8,-67.2]},{k:'hideout',site:'castle',o:[-62.5,5.6,2.5]},{k:'etower',site:'castle',o:[-78.46,6.8,41.46]},{k:'detective',site:'castle',o:[47.91,1.9,-64.54]},{k:'gallery',site:'castle',o:[-18.6,5.8,16.3]},{k:'mira_in',site:'village',o:[54.27,2.3,-54.25]},{k:'rose_in',site:'rose',o:[3.6,2.6,-3.6]},{k:'ekhart_in',site:'ekhart',o:[-11.03,2.3,-20.44]},{k:'cellar',site:'manor',o:[-41.88,1.8,-19]}];
 export function entPos(G,e){const s=G.site(e.site),r=e.rot??(e.site=='castle'?-s.dir:0),c=Math.cos(r),k=Math.sin(r),[x,y,z]=e.o;return[s.x+x*c+z*k,(e.site=='castle'?s.top:G.ter.h(s.x+x*c+z*k,s.z-x*k+z*c))+y,s.z-x*k+z*c]}
+
+// до подій відчинені лише ці місця
+export function old(ok){for(const k in ROOMS)if(!ok.includes(ROOMS[k].at))delete ROOMS[k];for(let i=ENT.length;i--;)if(!ok.includes(ENT[i].site))ENT.splice(i,1)}

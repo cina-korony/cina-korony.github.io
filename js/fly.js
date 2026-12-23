@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=0a229524';import{raven}from'./raven.js?v=0a229524';import{clamp,lerp,ss}from'./util.js?v=0a229524';import{PLACES}from'./places.js?v=0a229524';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=f679c46c';import{raven}from'./raven.js?v=f679c46c';import{clamp,lerp,ss}from'./util.js?v=f679c46c';import{PLACES}from'./places.js?v=f679c46c';
 const SP=[16,52,165],TAU=Math.PI*2;
 const fwdOf=(y,p,o)=>o.set(-Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p));
 const dA=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
@@ -9,7 +9,7 @@ export class Fly{
  look(dx,dy){this.ty-=dx;this.tp=clamp(this.tp-dy,-1.45,1.35)}
  gnd(x,z){let h=Math.max(0,this.G.ter.h(x,z));for(const l of this.G.W.lakes)if(h<l.y&&((x-l.x)/l.r/1.15)**2+((z-l.z)/l.rz/1.15)**2<1)h=l.y;return h}
  // показати місце: точка огляду з чистою лінією зору
- view(p,o={}){const G=this.G;let{x,z}=p,y=p.y??this.gnd(x,z);const d=o.d??320,a=(o.a??35)/57.3,h=o.h??d*.36,X=x+Math.sin(a)*d,Z=z+Math.cos(a)*d;const tg=new T.Vector3(x,y+(o.t??12),z),P=new T.Vector3(X,Math.max(y+h,this.gnd(X,Z)+14),Z);for(let k=0;k<30;k++){let ok=true;for(let i=1;i<20;i++){const u=i/20,q=this.t1.lerpVectors(P,tg,u);if(u<.9&&q.y<this.gnd(q.x,q.z)+5){ok=false;break}}if(ok)break;P.y+=12}
+ view(p,o={}){const G=this.G;let{x,z}=p,y=p.y??this.gnd(x,z);const d=o.d??320,a=(o.a??35)/57.3,h=o.h??d*.36,X=x+Math.sin(a)*d,Z=z+Math.cos(a)*d;const tg=new T.Vector3(x,y+(o.t??12),z),P=new T.Vector3(X,Math.max(y+h,this.gnd(X,Z)+Math.min(14,h*.8)),Z);for(let k=0;k<30;k++){let ok=true;for(let i=1;i<20;i++){const u=i/20,q=this.t1.lerpVectors(P,tg,u);if(u<.9&&q.y<this.gnd(q.x,q.z)+Math.min(5,h*.35*(1-u)+.4)){ok=false;break}}if(ok)break;P.y+=Math.min(12,h*.5+.5)}
   const dx=tg.x-P.x,dy=tg.y-P.y,dz=tg.z-P.z;return{P,yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(dy,Math.hypot(dx,dz))}}
  go(p,o){const v=this.view(p,o);this.stop();this.jump=()=>{this.pos.copy(v.P);this.yaw=this.ty=this.head=v.yaw;this.pitch=this.tp=v.pitch;this.vel.set(0,0,0);this.snap=this.cut=true;o.at?.()};this.fadeT=0}
  stop(){if(this.tour){this.tour=null;this.ty=this.yaw;this.tp=this.pitch;this.ontour?.(false)}}
@@ -32,7 +32,7 @@ export class Fly{
   let T2;if(c)T2=this.t2.set(c.x,c.y+c.t,c.z);else{T2=cu.getPoint(cu.getUtoTmapping(Math.min(1,(t.u+260)/t.L)),this.t2);T2.y-=34;for(const s of t.S){const d=Math.hypot(s.x-this.pos.x,s.z-this.pos.z);if(d<s.R*2.6){T2.lerp(this.q.set(s.x,s.y+s.t,s.z),ss(s.R*2.6,s.R*1.2,d));break}}}
   const d=this.q.copy(T2).sub(this.pos),y=Math.atan2(-d.x,-d.z),pi=clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-1.1,.5),e=1-Math.exp(-dt*1.1);this.yaw+=dA(this.yaw,y)*e;this.pitch+=(pi-this.pitch)*e;this.speed=t.v;this.bank=0}
  update(dt){const G=this.G,K=this.keys;
-  if(this.fade!=this.fadeT){this.fade=clamp(this.fade+Math.sign(this.fadeT-this.fade)*dt*3.2,0,1);if(this.fade<=0&&this.jump){this.jump();this.jump=null;this.fadeT=1}}G.post.out.uniforms.fade.value=this.fade;
+  if(this.fade!=this.fadeT){this.fade=clamp(this.fade+Math.sign(this.fadeT-this.fade)*dt*3.2,0,1);if(this.fade<=0&&this.jump){this.jump();this.jump=null;this.fadeT=1}}G.post.out.uniforms.fade.value=this.fade*(G.inn?.fa??1);
   let mx=this.mx,my=this.my,up=this.up;if(K.has('KeyW')||K.has('ArrowUp'))my=1;if(K.has('KeyS')||K.has('ArrowDown'))my=-1;if(K.has('KeyA')||K.has('ArrowLeft'))mx=-1;if(K.has('KeyD')||K.has('ArrowRight'))mx=1;if(K.has('Space')||K.has('KeyE'))up=1;if(K.has('KeyC')||K.has('KeyQ'))up=-1;
   if(this.tour&&(mx||my||up))this.stop();
   if(this.tour){this.tourStep(dt);this.apply(dt);return}

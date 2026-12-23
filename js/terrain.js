@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=0a229524';import{clamp,lerp}from'./util.js?v=0a229524';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=f679c46c';import{clamp,lerp}from'./util.js?v=f679c46c';
 export const N=2048,M=1536,C=6.25,GG='1.75'; // GG: яскравість землі відносно дерев і будинків
 export class Terrain{
  constructor(D,ga,gn,W,q){this.H=D.H;this.ctl=D.ctl;this.zone=D.zone;this.W=W;

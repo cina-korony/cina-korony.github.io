@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=0a229524';import{CLD}from'./clouds.js?v=0a229524';import{lerp,clamp,ss}from'./util.js?v=0a229524';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=f679c46c';import{CLD}from'./clouds.js?v=f679c46c';import{lerp,clamp,ss}from'./util.js?v=f679c46c';
 // ключі: [висота сонця, зеніт, горизонт, світло, ambient зверху, знизу, сяйво]
 const K=[
  [-.35,[.008,.015,.036],[.020,.036,.064],[.27,.37,.57],[.050,.073,.122],[.020,.024,.031],[.010,.014,.022]],
@@ -12,7 +12,7 @@ const K=[
 const EX=[[-.35,1.95],[-.14,2.35],[-.05,2.9],[.02,2.05],[.09,1.24],[.22,1.04],[.52,.93],[1,.90]];const expo=e=>{let i=0;while(i<EX.length-2&&e>EX[i+1][0])i++;return lerp(EX[i][1],EX[i+1][1],ss(EX[i][0],EX[i+1][0],e))};
 export const TOD={t:16.5};
 export function setTime(t,raw){TOD.t=t=(t%24+24)%24;const a=(t-6)/12*Math.PI,tilt=.62;const s=new T.Vector3(Math.cos(a),Math.sin(a)*Math.cos(tilt),Math.sin(a)*Math.sin(tilt)).normalize();const e=s.y;let i=0;while(i<K.length-2&&e>K[i+1][0])i++;const k=clamp((e-K[i][0])/(K[i+1][0]-K[i][0])),m=(j,u)=>{const A=K[i][j],B=K[i+1][j];u.value.set(lerp(A[0],B[0],k),lerp(A[1],B[1],k),lerp(A[2],B[2],k))};
- m(1,U.uZen);m(2,U.uHor);m(3,U.uSunC);m(4,U.uAmbS);m(5,U.uAmbG);m(6,U.uGlow);U.uNight.value=1-ss(-.10,.10,e);
+ m(1,U.uZen);m(2,U.uHor);m(3,U.uSunC);m(4,U.uAmbS);m(5,U.uAmbG);m(6,U.uGlow);{const q=ss(.02,.26,e);U.uAmbS.value.multiplyScalar(1+.36*q);U.uAmbG.value.multiplyScalar(1+.75*q)}U.uNight.value=1-ss(-.10,.10,e);
  const nt=e<-.045;if(nt){s.set(-s.x*.75,Math.max(.32,-s.y),s.z<0?-s.z*.6+.3:.4).normalize();U.uSunC.value.multiplyScalar(ss(-.045,-.14,e))}else if(e<.03)U.uSunC.value.multiplyScalar(ss(-.045,.02,e));
  if(!nt&&s.y<.035)s.y=.035,s.normalize();U.uSun.value.copy(s);U.isNight=nt;U.elev=e;U.expo=expo(e)}
 export function sky(scene,q){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,1,3,-1,1,-1,3,1],3));

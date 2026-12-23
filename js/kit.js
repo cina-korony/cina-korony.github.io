@@ -1,7 +1,8 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{rng,lerp,clamp}from'./util.js?v=0a229524';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{rng,lerp,clamp}from'./util.js?v=f679c46c';
 // Шари текстур
 export const L={ST:0,RU:1,PL:2,WD:3,BM:4,SL:5,CL:6,TH:7,TU:8,PV:9,GO:10,WI:11,RD:12,SH:13,DR:14,CT:15,BK:16,BN:17,BJ:18,LM:19,IV:20,RS:21,DS:22,SW:23,CW:24,LA:25,NM:26,HD:27,AW:28,MT:29,MK:30,RL:31};
 export const TS=[4,4.5,5,3,1.4,4,4,4,3.4,5,1,1,3,1,1,3,1,1,1,1,2.2,1,4,3,1.6,1,2,2,1.4,2,1,1];
+export function mkGeo(a){const g=new T.BufferGeometry(),A=(k,v,n,q)=>g.setAttribute(k,new T.BufferAttribute(v,n,q));A('position',a.p,3);A('normal',a.n,3,true);A('uv',a.u,2);A('aM',a.m,4,false);g.setIndex(new T.BufferAttribute(a.i,1));g.computeBoundingSphere();return g}
 export class MB{
  constructor(lod,fine=0){this.lod=lod;this.fine=fine;this.spin=0;this.col=[];this.p=[];this.n=[];this.u=[];this.m=[];this.i=[];this.S=[[1,0,0,0,0,1]]}
  get t(){return this.S[this.S.length-1]}
@@ -39,7 +40,8 @@ export class MB{
   const E=R[0];for(let j=0;j<T4;j++){const a=E[j],b=E[(j+1)%T4],q=.24;this.poly([[a[0],a[1]-q,a[2]],[b[0],b[1]-q,b[2]],b,a],L.BM,DK2);if(!this.lod){const f=.8,i=p=>[lerp(x,p[0],f),y-.05,lerp(z,p[2],f)];this.poly([[b[0],b[1]-q,b[2]],[a[0],a[1]-q,a[2]],i(a),i(b)],L.WD,ut)}}
   if(!this.lod){const o=clamp(w/9,.22,1),rc=l==L.CT?t.map(v=>v*.72):DK2;for(let c=0;c<4;c++)for(let k=0;k<n;k++){const a=R[k][c*m],b=R[k+1][c*m];this.beam([a[0],a[1]+.1*o,a[2]],[b[0],b[1]+.1*o,b[2]],.32*o,l,rc)}if(rg>.5){this.beam([x-rg/2-.2*o,y+h+.15*o,z],[x+rg/2+.2*o,y+h+.15*o,z],.5*o,l,rc);if(l!=L.CT)for(const e of[-1,1])this.box(x+e*(rg/2+.1*o),y+h,z,.35*o,1.1*o,.4*o,l,rc)}}return this}
  faces(w,d,fn){for(let k=0;k<4;k++){this.push(k==1?w/2:k==3?-w/2:0,0,k==0?d/2:k==2?-d/2:0,k*Math.PI/2);fn(k%2?d:w,k);this.pop()}return this}
- geo(){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(this.p),3));g.setAttribute('normal',new T.BufferAttribute(Int8Array.from(this.n,x=>Math.round(clamp(x,-1,1)*127)),3,true));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(this.u),2));g.setAttribute('aM',new T.BufferAttribute(Uint8Array.from(this.m),4,false));g.setIndex(this.p.length/3>65535?new T.BufferAttribute(new Uint32Array(this.i),1):new T.BufferAttribute(new Uint16Array(this.i),1));g.computeBoundingSphere();return g}
+ arr(){const c=x=>Math.round(clamp(x,-1,1)*127);return{p:new Float32Array(this.p),n:Int8Array.from(this.n,c),u:new Float32Array(this.u),m:Uint8Array.from(this.m),i:this.p.length/3>65535?new Uint32Array(this.i):new Uint16Array(this.i)}}
+ geo(){return mkGeo(this.arr())}
 }
 export const W1=[1,1,1],DK=[.55,.52,.5],DK2=[.72,.7,.68],GOLD=[1.9,1.45,.45],WH=[1.25,1.25,1.22],GR=[.8,.85,.9],RDK=[.62,.5,.46];
 export const F=5;// глибина фундаменту

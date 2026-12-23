@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,LIGHT,SHADOW,mat}from'./shader.js?v=0a229524';import{rng,hash,clamp,lerp,ss}from'./util.js?v=0a229524';import{SMOKE}from'./build.js?v=0a229524';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,LIGHT,SHADOW,mat}from'./shader.js?v=f679c46c';import{rng,hash,clamp,lerp,ss}from'./util.js?v=f679c46c';import{SMOKE}from'./build.js?v=f679c46c';
 const inst=(g,o)=>{const h=new T.InstancedBufferGeometry();for(const k in g.attributes)h.setAttribute(k,g.attributes[k]);h.setIndex(g.index);let n=0;for(const[k,[a,s]]of Object.entries(o)){h.setAttribute(k,new T.InstancedBufferAttribute(a,s));n=a.length/s}h.instanceCount=n;return h};
 const quad=()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);return g};
 const add=(G,m,ro)=>{m.frustumCulled=false;if(ro)m.renderOrder=ro;G.sc.add(m);return m};
