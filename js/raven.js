@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{COMMON,LIGHT,SHADOW,mat}from'./shader.js?v=ad0535cd';import{lerp,ss}from'./util.js?v=ad0535cd';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{COMMON,LIGHT,SHADOW,mat}from'./shader.js?v=130ff6ce';import{lerp,ss}from'./util.js?v=130ff6ce';
 // Ворон Невермор. Кожне перо крила й хвоста — окрема пластинка; крило гнеться у плечі та кисті й складається на швидкості.
 // aA: поперек пера, уздовж, вид (0 тіло, 1 махове, 2 покривне, 3 плече крила, 4 дзьоб, 5 хвіст, 6 око), випадкове число
 // aK: бік, вага кисті, вага складання

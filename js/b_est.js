@@ -1,4 +1,4 @@
-import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack,sheet}from'./kit.js?v=ad0535cd';import{tube,ball}from'./b_nan.js?v=ad0535cd';import{rng,lerp,clamp}from'./util.js?v=ad0535cd';
+import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack,sheet}from'./kit.js?v=130ff6ce';import{tube,ball}from'./b_nan.js?v=130ff6ce';import{rng,lerp,clamp}from'./util.js?v=130ff6ce';
 // ЕСТРАВЕЛ: усе, крім столиці. Тони множаться в квадраті: 1.2 помітно світліше, .8 помітно темніше
 const HPI=Math.PI/2;
 // грона винограду: зблизька ягідки, далі — одна гостра кеглинка

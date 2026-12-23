@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=ad0535cd';import{clamp,lerp,ss}from'./util.js?v=ad0535cd';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=130ff6ce';import{clamp,lerp,ss}from'./util.js?v=130ff6ce';
 export const N=2048,M=1536,C=6.25,GG='1.75'; // GG: яскравість землі відносно дерев і будинків
 // Клапті полів, спільні для землі, трави й посадок (JS-двійник нижче). Великі блоки мають свій напрям і розмір ділянок, межі м'яко вигнуті
 // рисові тераси на схилах півдня: x,z,півосі,висота сходинки. Ті самі зони, що terraces у tools/geo.mjs
@@ -48,14 +48,14 @@ export class Terrain{
   for(const r of W.roads)axis(r);for(const r of W.ways)axis(r.p);const tRd=new T.DataTexture(rd,NX,NZ,T.RedFormat);tRd.minFilter=tRd.magFilter=T.LinearFilter;tRd.unpackAlignment=1;tRd.needsUpdate=true;
   this.mat=mat({uniforms:{tGA:{value:ga},tGN:{value:gn},uMean:{value:ga.mean},tHeight:U.tHeight,tRd:{value:tRd},uLod:{value:q.lod},uOrch:{value:new T.Vector3(or.x,or.z,330)},uDet:{value:q.detail},uAlp:{value:0}},
    vertexShader:COMMON+/*glsl*/`
-   uniform sampler2D tHeight;uniform float uLod;in vec4 iP;out vec3 vP;
-   float hAt(vec2 p){vec2 q=(p+vec2(6400.,4800.))/6.25-.5;q=clamp(q,vec2(0.),vec2(2046.99,1534.99));ivec2 i=ivec2(q);vec2 f=q-vec2(i);
-    float a=texelFetch(tHeight,i,0).r,b=texelFetch(tHeight,i+ivec2(1,0),0).r,c=texelFetch(tHeight,i+ivec2(0,1),0).r,d=texelFetch(tHeight,i+ivec2(1,1),0).r;return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+   uniform sampler2D tHeight;uniform float uLod;in vec4 iP;out vec3 vP;out vec3 vF;
+   vec2 hG;/* нахил тієї самої клітинки, з якої взято висоту */float hAt(vec2 p){vec2 q=(p+vec2(6400.,4800.))/6.25-.5;q=clamp(q,vec2(0.),vec2(2046.99,1534.99));ivec2 i=ivec2(q);vec2 f=q-vec2(i);
+    float a=texelFetch(tHeight,i,0).r,b=texelFetch(tHeight,i+ivec2(1,0),0).r,c=texelFetch(tHeight,i+ivec2(0,1),0).r,d=texelFetch(tHeight,i+ivec2(1,1),0).r;hG=vec2(mix(b-a,d-c,f.y),mix(c-a,d-b,f.x))/6.25;return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
    void main(){float s=iP.z;vec2 g=position.xz;vec2 p=iP.xy+g*s;float R=s*uLod;float d=distance(vec3(p.x,iP.w,p.y),uCam);
     float k=smoothstep(R*1.45,R*1.92,d);vec2 od=fract(g*16.)*2.*(1./32.);p-=od*s*k;
-    float h=hAt(p);if(position.y<0.)h-=s*.13+2.;vP=vec3(p.x,h,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+    float h=hAt(p);float ny=inversesqrt(1.+dot(hG,hG));vF=vec3(-hG*ny,smoothstep(.66,.88,ny));if(position.y<0.)h-=s*.13+2.;vP=vec3(p.x,h,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
    fragmentShader:COMMON+SHADOW+LIGHT+CITY+FIELD+MEADOW+/*glsl*/`
-   uniform sampler2DArray tGA,tGN;uniform sampler2D tRd;uniform vec3 uMean[12];uniform vec3 uOrch;uniform float uDet,uShR,uAlp,uRain;in vec3 vP;out vec4 o;
+   uniform sampler2DArray tGA,tGN;uniform sampler2D tRd;uniform vec3 uMean[12];uniform vec3 uOrch;uniform float uDet,uShR,uAlp,uRain;in vec3 vP;in vec3 vF;out vec4 o;
    const float GG=${GG};vec3 aA,aN;float aW;vec2 gx,gy;float nearK;
    void L(int l,float w,vec2 uv,float sc,vec3 tint){if(w<.035)return;w=(w-.035)*1.036;vec3 a=uMean[l];vec3 n=vec3(.5,.5,0.);if(nearK>.01){vec2 q=uv*sc;vec3 t=textureGrad(tGA,vec3(q,float(l)),gx*sc,gy*sc).rgb;a=mix(a,t*t,nearK);n=mix(n,textureGrad(tGN,vec3(q,float(l)),gx*sc,gy*sc).rgb,nearK);}aA+=a*tint*w;aN+=(n-.5)*w;aW+=w;}
    void LM(int l,float w,vec2 uv,float sc,vec3 c){if(w<.035)return;w=(w-.035)*1.036;vec3 a=uMean[l],n=vec3(.5,.5,0.);float m=dot(a,vec3(.3,.6,.1));if(nearK>.01){vec3 q=vec3(uv*sc,float(l)),t=textureGrad(tGA,q,gx*sc,gy*sc).rgb;a=mix(a,t*t,nearK);n=mix(n,textureGrad(tGN,q,gx*sc,gy*sc).rgb,nearK);}float k=dot(a,vec3(.3,.6,.1))/m;aA+=mix(vec3(.045,.070,.020),c*.72,smoothstep(.45,1.25,k))*(.50+.50*k)*w;aN+=(n-.5)*w;aW+=w;}
@@ -93,16 +93,16 @@ export class Terrain{
     vec2 P=vP.xz;vec3 rN=vec3(0.);
     L(8,wCob*flg,P,.105,mix(vec3(.66,.65,.64),vec3(.74,.69,.62),nan)*(.84+.32*n2.b));L(5,wPg,P,.30,mix(vec3(.84,.80,.72),vec3(1.05,1.02,.98),hin)*(.86+.28*n3.r));L(8,wCob*(1.-flg),P,.22,mix(vec3(.50,.50,.52),vec3(.60,.555,.49),nan)*(.8+.4*n2.b));L(6,wSnow,P,.06,vec3(1.));L(3,wDirt,P,.17,mix(vec3(.62,.66,.74),vec3(.70,.68,.66),nan)*(.82+.36*n2.r));
     // скеля: проекція по домінантній осі
-    if(wRock>.03){vec2 sgx=gx,sgy=gy;float ax=smoothstep(.4,.6,abs(N.x)/(abs(N.x)+abs(N.z)+.001));vec3 rt;
-     float v=vP.y+dot(P,mix(vec2(.10,.06),vec2(-.03,.05),nan))+(n1.g-.5)*34.+(n2.g-.5)*7.;vec4 sc=mix(vec4(430.,62.,120.,15.),vec4(300.,96.,60.,24.),nan);sc=mix(sc,vec4(260.,120.,30.,74.),hin);float sf=smoothstep(1100.,1600.,dist);vec3 st=vec3(0.);if(sf<1.){if(ax<.995)st+=strata(vP.x,v,vec2(dx.x,dy.x),vec2(dx.y,dy.y),sc)*(1.-ax);if(ax>.005)st+=strata(vP.z,v,vec2(dx.z,dy.z),vec2(dx.y,dy.y),sc)*ax;}st=mix(st,vec3(.5),sf);
+    if(wRock>.03){/* пласкі уступи: справжня поверхня рівна, хоч спечена нормаль каже «круча» — там скелю кладемо згори, щоб не тяглася смугами */float fk=1.-smoothstep(350.,700.,dist),tp=smoothstep(.3,.7,vF.z*fk);vec2 sN=abs(mix(N.xz,vF.xy,fk));vec2 sgx=gx,sgy=gy;float ax=smoothstep(.4,.6,sN.x/(sN.x+sN.y+.001));vec3 rt;
+     float v=vP.y+dot(P,mix(vec2(.10,.06),vec2(-.03,.05),nan))+(n1.g-.5)*34.+(n2.g-.5)*7.;vec4 sc=mix(vec4(430.,62.,120.,15.),vec4(300.,96.,60.,24.),nan);sc=mix(sc,vec4(260.,120.,30.,74.),hin);float sf=smoothstep(1100.,1600.,dist);vec3 st=vec3(0.);if(sf<1.){if(ax<.995)st+=strata(vP.x,v,vec2(dx.x,dy.x),vec2(dx.y,dy.y),sc)*(1.-ax);if(ax>.005)st+=strata(vP.z,v,vec2(dx.z,dy.z),vec2(dx.y,dy.y),sc)*ax;}st=mix(st,vec3(.5),max(sf,tp*.85));
      float ffr=smoothstep(180.,900.,dist),pt=smoothstep(.34,.62,m2.b*.6+m3.a*.4);float led=mix(smoothstep(.32,.66,st.y*.62+m3.g*.38),.56,min(.92,.22+.42*ffr+.40*smoothstep(snowL-110.,snowL+30.,h))),ck=smoothstep(.42,.27,st.z)*smoothstep(.62,.40,st.y+st.x*.2),bd=mix(.5,smoothstep(.30,.70,st.x*.7+m2.r*.3),.22+.36*pt);
      vec3 r0=mix(vec3(.47,.50,.55),vec3(.80,.72,.60),nan),r1=mix(vec3(.66,.66,.66),vec3(.98,.93,.82),nan);r0=mix(r0,mix(vec3(.30,.285,.29),vec3(.17,.180,.205),vol),hin);r1=mix(r1,mix(vec3(.43,.385,.36),vec3(.27,.245,.25),vol),hin);rt=mix(r0,r1,bd)*(.52+.62*led)*(1.-.62*ck)*(.80+.40*m2.r);
      rt=mix(rt,rt*mix(vec3(1.10,.94,.76),vec3(1.12,.90,.66),nan),smoothstep(.54,.70,m2.b*.6+st.x*.4)*.6);rt=mix(rt,rt*vec3(.52,.53,.55),nan*smoothstep(.50,.66,m3.r*.35+n1.a*.3+st.z*.35)*.55);
      rt=mix(rt,mix(vec3(.42,.47,.30),vec3(.40,.50,.24),nan)*(.55+.6*m3.g),smoothstep(.53,.68,led*.24+m3.a*.18+m2.a*.20+N.y*.46)*.62*(1.-snow)*smoothstep(snowL-20.,snowL-150.,h)*(1.-vol*.8));
      rt=mix(rt,vec3(1.75,1.85,2.0),smoothstep(snowL-70.,snowL+90.,h)*smoothstep(.42,.72,led*.16+m3.g*.34+m2.g*.46+(N.y-.5)*.62)*.62);
-     float ff=smoothstep(140.,460.,dist),kR=1.-smoothstep(1700.*uDet,4600.*uDet,dist),w1=wRock*(1.-ax),w2=wRock*ax;vec2 g0=vec2(0.),g1=vec2(0.);
+     float ff=smoothstep(140.,460.,dist),kR=1.-smoothstep(1700.*uDet,4600.*uDet,dist),w1=wRock*(1.-ax)*(1.-tp),w2=wRock*ax*(1.-tp),w3=wRock*tp;vec2 g0=vec2(0.),g1=vec2(0.),g2=vec2(0.);if(w3>.03){g2+=LR(w3*.45,P,.024,rt,kR);g2+=LR(w3*.55*(1.-ff),P,.13,rt,kR);g2+=LR(w3*.55*ff,P,.0061,rt,kR);}
      gx=dx.xy;gy=dy.xy;g0+=LR(w1*.45,vP.xy,.024,rt,kR);g0+=LR(w1*.55*(1.-ff),vP.xy,.13,rt,kR);g0+=LR(w1*.55*ff,vP.xy,.0061,rt,kR);
-     gx=dx.zy;gy=dy.zy;g1+=LR(w2*.45,vP.zy,.024,rt,kR);g1+=LR(w2*.55*(1.-ff),vP.zy,.13,rt,kR);g1+=LR(w2*.55*ff,vP.zy,.0061,rt,kR);rN=vec3(g0.x,g0.y+g1.y,g1.x);rN.y+=(led-.5)*.20*wRock*kR;
+     gx=dx.zy;gy=dy.zy;g1+=LR(w2*.45,vP.zy,.024,rt,kR);g1+=LR(w2*.55*(1.-ff),vP.zy,.13,rt,kR);g1+=LR(w2*.55*ff,vP.zy,.0061,rt,kR);rN=vec3(g0.x+g2.x,g0.y+g1.y,g1.x+g2.y);rN.y+=(led-.5)*.20*wRock*kR;
      gx=sgx;gy=sgy;}
     vec3 sTint=mix(vec3(.62,.61,.60),mix(vec3(.84,.80,.72),vec3(.60,.58,.56),hin),max(nan,hin))*mix(vec3(1.),vec3(.40,.38,.27),smoothstep(.30,.05,abs(h-1.75-(n2.r-.5)*1.3))*smoothstep(.44,.60,n3.g)*.8);L(7,wSand*(1.-peb),P,.12,sTint);L(5,wSand*peb,P,.24,vec3(.62,.64,.68)*(.8+.4*n3.r));vec3 gT=mix(vec3(.60,.61,.63),vec3(.72,.68,.60),nan);gT=mix(gT,vec3(.34,.32,.33),max(hin*.75,vol));L(5,wGrav,P,.17,gT*(.82+.36*n3.a));
     float pad=0.,fld=0.;vec2 prow=vec2(0.);if(wField>.012){ // клапті полів

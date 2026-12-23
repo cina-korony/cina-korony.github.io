@@ -1,4 +1,4 @@
-import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack,sheet}from'./kit.js?v=ad0535cd';import{rng,lerp,clamp}from'./util.js?v=ad0535cd';
+import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack,sheet}from'./kit.js?v=130ff6ce';import{rng,lerp,clamp}from'./util.js?v=130ff6ce';
 // НАНЬҐО. Тони дахів: сіро-зелена, бура, синювато-сіра, мохова, глиняна черепиця — містам; золото — палацу; лазур — лише «Лазурній розі»
 export const RT=[1.05,1.12,1.02],YT=[1.52,1.08,.38],GT=[.72,.90,.77],BT=[.62,.78,1.05];
 const RA=[.86,.93,.85],RB=[.95,.80,.67],RG=[.80,.82,.85],RM=[.76,.86,.68],RC=[1.02,.77,.60],AZ=[.42,.90,1.42],RK=[.62,.64,.68],

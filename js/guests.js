@@ -1,4 +1,4 @@
-import{PGUESTS}from'./rooms_past.js?v=ad0535cd';
+import{PGUESTS}from'./rooms_past.js?v=130ff6ce';
 // Хто є в кімнатах. Сцени взято з різних розділів, тож одну людину можна зустріти в кількох місцях.
 // b.man(x,z,поворот,роль,рух,{…}); 0 дивиться на південь, SO на північ, WS на схід, ES на захід
 const WS=Math.PI/2,ES=-WS,SO=Math.PI,{sin,cos,atan2}=Math;

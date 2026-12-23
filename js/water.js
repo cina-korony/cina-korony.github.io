@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=ad0535cd';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=130ff6ce';
 export function waveTex(noise){const N=256,s=noise.image.data,o=new Uint8Array(N*N*4),g=(x,y)=>s[(((y+N)%N)*N+(x+N)%N)*4+1]*.6+s[(((y+N)%N)*N+(x+N)%N)*4+2]*.4;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4;o[i]=128+Math.max(-127,Math.min(127,(g(x+1,y)-g(x-1,y))*3.2));o[i+1]=128+Math.max(-127,Math.min(127,(g(x,y+1)-g(x,y-1))*3.2));o[i+2]=g(x,y);o[i+3]=255}
  const t=new T.DataTexture(o,N,N);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
@@ -25,7 +25,7 @@ const FS=(river)=>COMMON+SHADOW+LIGHT+/*glsl*/`
  vec3 wv(vec2 p,float d){float f1=1.-smoothstep(150.,900.,d),f2=1.-smoothstep(900.,5000.,d);
   vec2 a=texture(tWave,p/9.+uTime*vec2(.021,.013)).xy+texture(tWave,p.yx/14.-uTime*vec2(.015,.018)).xy-1.004;vec2 b=texture(tWave,p/57.+uTime*vec2(.0052,-.0043)).xy+texture(tWave,p.yx/83.-uTime*vec2(.0047,.0036)).xy-1.004;vec2 c=texture(tWave,p/430.+uTime*vec2(.0009,.0013)).xy-.502;
   vec2 n=a*.5*f1+b*.42*f2+c*.5;return vec3(n.x,1.,n.y);}
- void main(){vec3 V=uCam-vP;float d=length(V);V/=d;float reg=texture(tB,wuv(vP.xz)).y,nan=smoothstep(.25,.4,reg)*smoothstep(.75,.6,reg),hin=smoothstep(.75,.9,reg);
+ void main(){vec3 V=uCam-vP;float d=length(V);V/=d;${river?'float reg=texture(tB,wuv(vP.xz)).y,nan=smoothstep(.25,.4,reg)*smoothstep(.75,.6,reg),hin=smoothstep(.75,.9,reg);':/* межі земель на мапі прямокутні, тож море фарбуємо плавно, без швів */'vec2 rq=vP.xz+(texture(tNoise,vP.xz/5200.).rg-.5)*900.;float hin=smoothstep(1100.,2500.,rq.x)*smoothstep(1100.,100.,rq.y),nan=(1.-hin)*smoothstep(-700.,600.,rq.y-mix(1120.,-1088.,smoothstep(-3000.,600.,rq.x)));'}
   float sun=terrSun(vP)*cloudShadow(vP)*shadowAt(vP,vec3(0,1,0),1.);
   ${river?/*glsl*/`
   float dp=vP.y-hAt(vP.xz);if(dp<-.02&&d<700.)discard;dp=max(dp,0.);float lk=step(vD.w,-.5),st=lk>.5?0.:vD.w;vec2 fl=normalize(vD.xy),q=vL;float far=1.-smoothstep(200.,1400.,d);
@@ -59,7 +59,7 @@ const FS=(river)=>COMMON+SHADOW+LIGHT+/*glsl*/`
   if(fall>.01){float s1=texture(tWave,vec2(q.x/3.1,q.y/19.-uTime*.55)).z,s2=texture(tWave,vec2(q.x/1.3,q.y/9.-uTime*.8)).z;fo=max(fo,fall*(.52+.62*smoothstep(.30,.75,s1*.6+s2*.4)));}
   float al=smoothstep(.0,.10,dp)*mix(.30+.70*dep,1.,F);al=max(al,sat(fo)*.95);if(fall>.01){vec4 g4=texture(tNoise,vec2(q.x/41.+floor(vP.y*.0+vP.x*.013+vP.z*.011)*.37,q.y/310.));float gp=smoothstep(.47,.56,g4.r*.55+g4.b*.45+(texture(tNoise,vP.xz/5.).g-.5)*.10);al*=1.-gp*fall*.96;}if(lk>.5)al=smoothstep(.0,.14,dp)*max(.42+.58*dep,F);`
   :/*glsl*/`
-  float n=z.g,n2=texture(tNoise,vP.xz/8.-uTime*.013).r,n3=texture(tNoise,vP.xz/2.7+uTime*.02).g;
+  float n=z.g;/* піна не має повторюватися рівною сіткою: координати викривлені й повернуті, а здалеку мереживо переходить у великі плями */vec2 wq=vP.xz+(z.rb-.5)*13.;float n2=mix(texture(tNoise,wq/8.-uTime*.013).r,texture(tNoise,mat2(.82,.57,-.57,.82)*wq/23.+uTime*.006).r,mix(.42,.85,smoothstep(70.,240.,d))),n3=mix(texture(tNoise,mat2(.6,.8,-.8,.6)*wq/2.7+uTime*.02).g,z.b,smoothstep(60.,220.,d)*.7);
   /* у портах за молами хвиля стихає */float calm=mix(.10,1.,min(smoothstep(120.,260.,distance(vP.xz,vec2(-4760.,-90.))),smoothstep(130.,260.,distance(vP.xz,vec2(1240.,215.)))));float lace=smoothstep(.44,.62,n2*.55+n3*.45);float fo=(front*1.1+smoothstep(.55,.0,cr)*lace*.62*smoothstep(46.,8.,sh))*amp*(.45+.55*smoothstep(.35,.6,n2+.1))*calm;
   fo=max(fo,smoothstep(1.05,.10,dp+(n2-.5)*1.1)*(.40+.6*lace)*step(sh,75.)*mix(.5,1.,calm));fo=max(fo,smoothstep(.30,.02,dp)*.85*step(sh,75.));
   fo+=smoothstep(.70,.82,n*.5+n2*.5)*.22*(1.-smoothstep(300.,1800.,d))*smoothstep(40.,140.,sh);float al=smoothstep(.0,.35,dp)*mix(.34+.66*dep,1.,F*.8);al=max(al,sat(fo)*smoothstep(.0,.06,dp));al=max(al,smoothstep(62.,106.,sh));`}

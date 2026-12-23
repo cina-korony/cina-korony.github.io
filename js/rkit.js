@@ -1,4 +1,4 @@
-import{MB,L,TS,lathe,prism,pipe,rope,steps,W1,DK,DK2,GOLD,WH}from'./kit.js?v=ad0535cd';import{rng,lerp,clamp}from'./util.js?v=ad0535cd';
+import{MB,L,TS,lathe,prism,pipe,rope,steps,W1,DK,DK2,GOLD,WH}from'./kit.js?v=130ff6ce';import{rng,lerp,clamp}from'./util.js?v=130ff6ce';
 // Набір для кімнат. Одиниці — метри, y=0 — підлога, +z — південь. Шари 32–51 — кімнатний аркуш room_a/room_n
 export const K={OAK:32,MAR:33,RUG:34,BKS:35,POR:36,MAP:37,TAP:38,FLR:39,DMP:40,LOG:41,SLK:42,QLT:43,COA:44,SCR:45,LEA:46,HRB:47,FRS:48,CFR:49,GRT:50,MAJ:51};
 // скільки метрів займає один повтор текстури (1 = картинка на весь прямокутник)
