@@ -1,4 +1,4 @@
-import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack,sheet}from'./kit.js?v=130ff6ce';import{tube,ball}from'./b_nan.js?v=130ff6ce';import{rng,lerp,clamp}from'./util.js?v=130ff6ce';
+import{L,TS,MB,W1,DK,DK2,GOLD,WH,GR,RDK,F,flag,hang,lathe,prism,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack,sheet}from'./kit.js?v=cb3d831c';import{tube,ball}from'./b_nan.js?v=cb3d831c';import{rng,lerp,clamp}from'./util.js?v=cb3d831c';
 // ЕСТРАВЕЛ: усе, крім столиці. Тони множаться в квадраті: 1.2 помітно світліше, .8 помітно темніше
 const HPI=Math.PI/2;
 // грона винограду: зблизька ягідки, далі — одна гостра кеглинка
@@ -283,7 +283,15 @@ export const T_MANOR={
  // вхід до старого підвалу: троє хлопців ділили тут шматок хліба
  e_cell:b=>{/* підлога входу на 1.3 м нижче землі: рельєф під сходами вибрано в est.mjs, фасад у z=.35 */const R=rng(81),B=1.3;
   // склеп під рештками комори: дерновий горб, чільна стінка з арочним отвором, крила
-  b.box(0,-F,-2.35,5.6,F+1.15,4.4,L.RU,[.94,.92,.86],{tp:.35});b.poly([[-2.45,1.17,-.5],[2.45,1.17,-.5],[2.1,1.3,-4.1],[-2.1,1.3,-4.1]],L.PL,[.50,.60,.34],undefined,[0,1,0]);
+  b.box(0,-F,-1.0,5.2,F+1.15,1.7,L.RU,[.94,.92,.86],{tp:.35});
+  b.hit(0,-F,-3.1,6,F+1.3,3.4);
+  // земляний насип над склепінням: круглястий, зливається з лугом, зверху витоптана лисина
+  {const nx=b.lod?6:b.fine?14:10,nz=b.lod?4:b.fine?9:7,H=(x,z)=>{const u=Math.abs(x)/4.7,v=(z+1.9)/(z>-1.9?2.6:4.3),d=Math.hypot(u,v*(v>0?.62:1));const k=Math.max(0,1-d);const q=k*k*(3-2*k);return-.75+2.5*Math.min(1,q*1.32)+.07*Math.sin(x*2.3+z*1.7)*k+.05*Math.sin(x*4.1-z*2.9)*k};
+   const I=[];for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=-4.7+9.4*i/nx,z=-6.2+5.95*j/nz,dx=(H(x+.35,z)-H(x-.35,z))/.7,dz=(H(x,z+.35)-H(x,z-.35))/.7,l=Math.hypot(dx,1,dz),g=1+.12*Math.sin(x*1.7+z*.9)+.08*Math.sin(x*3.1-z*2.3)+.10*(R()-.5),e=.6*Math.max(0,1-Math.hypot(x-.4,z+1.7)/1.9);
+    I.push(b.v([x,H(x,z),z],[-dx/l,1/l,-dz/l],x/2.6,z/2.6,L.PL,[(.285+e*.16)*g,(.335-e*.03)*g,(.115+e*.12)*g]))}
+   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,c=a+nx+1;b.i.push(I[a],I[c],I[c+1],I[a],I[c+1],I[a+1])}
+   if(!b.lod)for(let k=0;k<(b.fine?13:6);k++){const x=-3.2+6.4*R(),z=-.7-4.2*R();strip(b,x-.45,x+.45,z,H(x,z)+.10,.22+.16*R(),L.HD,[1.15,1.0,.42],R,3)}}
+
   for(const e of[-1,1]){b.box(e*1.63,-F,.05,1.22,F+1.33,.62,L.RU,W1);b.poly(e>0?[[2.2,-2,.34],[4.6,-2,.2],[4.6,.35,.2],[2.2,1.3,.34]]:[[-4.6,-2,.2],[-2.2,-2,.34],[-2.2,1.3,.34],[-4.6,.35,.2]],L.RU,W1,undefined,[0,0,1]);if(!b.lod)b.poly(e>0?[[2.2,1.3,.34],[4.6,.35,.2],[4.6,.35,-.35],[2.2,1.3,-.35]]:[[-4.6,.35,.2],[-2.2,1.3,.34],[-2.2,1.3,-.35],[-4.6,.35,-.35]],L.RU,W1,undefined,[0,1,0])}
   b.box(0,.98,.05,2.2,.42,.66,L.ST,OLD);b.arch(0,-B,.0,2.04,2.3,L.BM,[.10,.09,.09],0);if(b.lod){b.poly([[-.95,-B,.4],[.95,-B,.4],[.95,.05,5.9],[-.95,.05,5.9]],L.PV,OLD);return}
   {const n=b.fine?8:4;for(let k=0;k<n;k++){const a=k/n*3.1416,c=(k+1)/n*3.1416,P=(q,r)=>[Math.cos(q)*r,-.02+Math.sin(q)*r,.425];b.poly([P(a,1.3),P(c,1.3),P(c,.98),P(a,.98)],L.ST,k%2?W1:OLD,undefined,[0,0,1])}for(const e of[-1,1])b.box(e*1.13,-B-.3,.2,.30,B+.3,.38,L.ST,OLD)}

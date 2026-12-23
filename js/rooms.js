@@ -1,4 +1,4 @@
-import{PROOMS,PENT}from'./rooms_past.js?v=130ff6ce';import{K,L,W1,DK,DK2,GOLD,WH,lathe,prism,pipe,rope,steps,rng}from'./rkit.js?v=130ff6ce';
+import{PROOMS,PENT}from'./rooms_past.js?v=cb3d831c';import{K,L,W1,DK,DK2,GOLD,WH,lathe,prism,pipe,rope,steps,rng}from'./rkit.js?v=cb3d831c';
 // Кімнати. Осі як у світі: x — схід, z — південь, тому сонце заходить у західні вікна. box — межі, spawn — [x,y,z,поворот,нахил]
 const WS=Math.PI/2,ES=-Math.PI/2,NO=0,SO=Math.PI;// напрям стіни, що дивиться всередину: західна, східна, північна, південна
 const ST=[.92,.92,.95],SD=[.74,.74,.78],IR=[.24,.24,.26],DW=[.62,.52,.46],BL=[.30,.38,.52],SIL=[1.25,1.27,1.32],BRZ=[1.15,.86,.42];

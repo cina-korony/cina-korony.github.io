@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=130ff6ce';import{raven}from'./raven.js?v=130ff6ce';import{clamp,lerp,ss}from'./util.js?v=130ff6ce';import{PLACES}from'./places.js?v=130ff6ce';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=cb3d831c';import{raven}from'./raven.js?v=cb3d831c';import{clamp,lerp,ss}from'./util.js?v=cb3d831c';import{PLACES}from'./places.js?v=cb3d831c';
 const SP=[16,52,165],TAU=Math.PI*2;
 const fwdOf=(y,p,o)=>o.set(-Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p));
 const dA=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
