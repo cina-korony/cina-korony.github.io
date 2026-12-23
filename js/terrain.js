@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=6627e905';import{clamp,lerp}from'./util.js?v=6627e905';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=43ff4031';import{clamp,lerp}from'./util.js?v=43ff4031';
 export const N=2048,M=1536,C=6.25,GG='1.75'; // GG: яскравість землі відносно дерев і будинків
 // Клапті полів, спільні для землі, трави й посадок (JS-двійник нижче). Великі блоки мають свій напрям і розмір ділянок, межі м'яко вигнуті
 // рисові тераси на схилах півдня: x,z,півосі,висота сходинки. Ті самі зони, що terraces у tools/geo.mjs
@@ -42,7 +42,10 @@ export class Terrain{
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let mn=1e9,mx=-1e9;for(let v=0;v<=cells;v+=1)for(let u=0;u<=cells;u+=1){const e=this.H[Math.min(M-1,y*cells+v|0)*N+Math.min(N-1,x*cells+u|0)];if(e<mn)mn=e;if(e>mx)mx=e}a[(y*w+x)*2]=mn;a[(y*w+x)*2+1]=mx}
   this.lv.push({w,h,a,s:leaf});for(let k=0;k<5;k++){const p=this.lv[k],W2=Math.ceil(p.w/2),H2=Math.ceil(p.h/2),b=new Float32Array(W2*H2*2);for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){let mn=1e9,mx=-1e9;for(let v=0;v<2;v++)for(let u=0;u<2;u++){const X=x*2+u,Y=y*2+v;if(X<p.w&&Y<p.h){mn=Math.min(mn,p.a[(Y*p.w+X)*2]);mx=Math.max(mx,p.a[(Y*p.w+X)*2+1])}}b[(y*W2+x)*2]=mn;b[(y*W2+x)*2+1]=mx}this.lv.push({w:W2,h:H2,a:b,s:p.s*2})}
   const or=W.sites.find(s=>s.id=='orchid');
-  this.mat=mat({uniforms:{tGA:{value:ga},tGN:{value:gn},uMean:{value:ga.mean},tHeight:U.tHeight,uLod:{value:q.lod},uOrch:{value:new T.Vector3(or.x,or.z,330)},uDet:{value:q.detail}},
+  // відстань зі знаком до осі найближчої дороги: за нею шейдер кладе колії й смугу трави посередині
+  const NX=2048,NZ=1536,rd=new Uint8Array(NX*NZ).fill(255),rb=new Float32Array(NX*NZ).fill(13),own=new Uint16Array(NX*NZ);let me=0;const axis=p=>{me++;for(let i=0;i+3<p.length;i+=2){const x=p[i],z=p[i+1],X=p[i+2]-x,Z=p[i+3]-z,l=X*X+Z*Z;if(l<.01)continue;const L=Math.sqrt(l),g=(v,o,n)=>Math.max(0,Math.min(n-1,Math.floor((v+o)/6.25)));for(let j=g(Math.min(z,z+Z)-13,4800,NZ),J=g(Math.max(z,z+Z)+13,4800,NZ);j<=J;j++)for(let k=g(Math.min(x,x+X)-13,6400,NX),K=g(Math.max(x,x+X)+13,6400,NX);k<=K;k++){const u=(k+.5)*6.25-6400-x,v=(j+.5)*6.25-4800-z,t=Math.max(0,Math.min(1,(u*X+v*Z)/l)),d=Math.hypot(u-X*t,v-Z*t),q=j*NX+k;/* де дороги лежать одна на одній, лишається перша: інакше знак стрибав би від клітинки до клітинки */if(d<rb[q]-(own[q]&&own[q]!=me?2.5:0)){rb[q]=d;own[q]=me;rd[q]=Math.max(0,Math.min(255,Math.round(128+(u*Z-v*X)/L*9)))}}}};
+  for(const r of W.roads)axis(r);for(const r of W.ways)axis(r.p);const tRd=new T.DataTexture(rd,NX,NZ,T.RedFormat);tRd.minFilter=tRd.magFilter=T.LinearFilter;tRd.unpackAlignment=1;tRd.needsUpdate=true;
+  this.mat=mat({uniforms:{tGA:{value:ga},tGN:{value:gn},uMean:{value:ga.mean},tHeight:U.tHeight,tRd:{value:tRd},uLod:{value:q.lod},uOrch:{value:new T.Vector3(or.x,or.z,330)},uDet:{value:q.detail}},
    vertexShader:COMMON+/*glsl*/`
    uniform sampler2D tHeight;uniform float uLod;in vec4 iP;out vec3 vP;
    float hAt(vec2 p){vec2 q=(p+vec2(6400.,4800.))/6.25-.5;q=clamp(q,vec2(0.),vec2(2046.99,1534.99));ivec2 i=ivec2(q);vec2 f=q-vec2(i);
@@ -51,7 +54,7 @@ export class Terrain{
     float k=smoothstep(R*1.45,R*1.92,d);vec2 od=fract(g*16.)*2.*(1./32.);p-=od*s*k;
     float h=hAt(p);if(position.y<0.)h-=s*.13+2.;vP=vec3(p.x,h,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
    fragmentShader:COMMON+SHADOW+LIGHT+CITY+FIELD+MEADOW+/*glsl*/`
-   uniform sampler2DArray tGA,tGN;uniform vec3 uMean[12];uniform vec3 uOrch;uniform float uDet,uShR;in vec3 vP;out vec4 o;
+   uniform sampler2DArray tGA,tGN;uniform sampler2D tRd;uniform vec3 uMean[12];uniform vec3 uOrch;uniform float uDet,uShR;in vec3 vP;out vec4 o;
    const float GG=${GG};vec3 aA,aN;float aW;vec2 gx,gy;float nearK;
    void L(int l,float w,vec2 uv,float sc,vec3 tint){if(w<.035)return;w=(w-.035)*1.036;vec3 a=uMean[l];vec3 n=vec3(.5,.5,0.);if(nearK>.01){vec2 q=uv*sc;vec3 t=textureGrad(tGA,vec3(q,float(l)),gx*sc,gy*sc).rgb;a=mix(a,t*t,nearK);n=mix(n,textureGrad(tGN,vec3(q,float(l)),gx*sc,gy*sc).rgb,nearK);}aA+=a*tint*w;aN+=(n-.5)*w;aW+=w;}
    void LM(int l,float w,vec2 uv,float sc,vec3 c){if(w<.035)return;w=(w-.035)*1.036;vec3 a=uMean[l],n=vec3(.5,.5,0.);float m=dot(a,vec3(.3,.6,.1));if(nearK>.01){vec3 q=vec3(uv*sc,float(l)),t=textureGrad(tGA,q,gx*sc,gy*sc).rgb;a=mix(a,t*t,nearK);n=mix(n,textureGrad(tGN,q,gx*sc,gy*sc).rgb,nearK);}float k=dot(a,vec3(.3,.6,.1))/m;aA+=mix(vec3(.045,.070,.020),c*.72,smoothstep(.45,1.25,k))*(.50+.50*k)*w;aN+=(n-.5)*w;aW+=w;}
@@ -75,6 +78,7 @@ export class Terrain{
     float inC;vec4 cg=city(vP.xz,dx.xz,dy.xz,inC);road*=1.-inC;vec2 en=vec2(n3.g-.5,texture(tNoise,vP.xz/5.3).r-.5);cg=smoothstep(vec4(.36),vec4(.64),cg+(en.x*.34+en.y*.42));float flg=cg.g,cob=max(smoothstep(.52,.78,road+(n3.g-.5)*.12),max(cg.r,flg)),dirt=max(smoothstep(.12,.36,road+(nn-.5)*.16),cg.b)*(1.-cob),pgr=cg.a*(1.-cob);
     vec4 tz=vec4(0.);if(field>.02&&nan>.5){tz=terr(vP.xz,h);rock*=1.-.45*tz.x;}
     float w=1.;aA=vec3(0.);aN=vec3(0.);aW=0.;
+    float rut=0.;if(dirt>.05&&dist<300.){vec2 rc=uv*vec2(2048.,1536.)-.5;ivec2 ri=ivec2(floor(rc));rc=fract(rc);ivec2 rm=ivec2(2047,1535);float ra=texelFetch(tRd,clamp(ri,ivec2(0),rm),0).r,rb=texelFetch(tRd,clamp(ri+ivec2(1,0),ivec2(0),rm),0).r,re=texelFetch(tRd,clamp(ri+ivec2(0,1),ivec2(0),rm),0).r,rf=texelFetch(tRd,clamp(ri+ivec2(1,1),ivec2(0),rm),0).r;float q=max(max(ra,rb),max(re,rf))-min(min(ra,rb),min(re,rf))>.335?9.:abs(mix(mix(ra,rb,rc.x),mix(re,rf,rc.x),rc.y)*255.-128.)/9.,k=1.-smoothstep(110.,300.,dist),wb=(n3.r-.5)*.55+(n3.a-.5)*.3;rut=smoothstep(.46,.08,abs(q+wb*.45-.88))*smoothstep(.26,.50,n2.g*.55+n3.b*.45)*k;dirt*=1.-smoothstep(.62,.18,q+wb*.5)*smoothstep(.44,.58,n2.r*.6+n3.g*.4)*.62*k*(1.-inC);}
     float wCob=cob;w-=wCob;float wPg=pgr*w;w-=wPg;float wSnow=snow*w;w-=wSnow;float wDirt=dirt*w;w-=wDirt;float wRock=rock*w;w-=wRock;float wSand=sand*w;w-=wSand;float wGrav=grav*w;w-=wGrav;
     Fd F;float wField=0.;if(tz.x>.5)wField=smoothstep(.25,.55,field)*w;else if(field>.02){F=fieldAt(vP.xz,step(.3,reg));wField=step(.34,textureLod(tB,wuv(F.c),0.).w)*smoothstep(.02,.20,field)*w;}float wF=smoothstep(.18,.6,forest+(nn-.5)*.35)*(w-wField);
     vec2 P=vP.xz;vec3 rN=vec3(0.);
@@ -115,10 +119,11 @@ export class Terrain{
     float cover=smoothstep(.12,.6,forest)*(1.-field);vec3 can=mix(vec3(.030,.044,.024),vec3(.052,.068,.024),nan);can=mix(can,vec3(.045,.055,.030),hin);can*=.7+.8*n3.g;
     alb=mix(alb,can,cover*smoothstep(900.,3200.,dist)*.85);
     float wetS=smoothstep(1.25,.45,h+(n3.r-.5)*.5)*wSand;alb*=mix(1.,.50,max(wetS,smoothstep(.965,.995,wet)*wGrav*.5));
+    rut*=smoothstep(.2,.7,wDirt);alb*=1.-rut*(.30+.22*uWet);
     N=normalize(vec3(N.x+dn.x*1.5*N.y,N.y,N.z+dn.y*1.5*N.y)+rN*2.3);
     float ao=mix(1.,lt.r,.60)*(1.-.55*cover*smoothstep(60.,240.,dist)-.35*cover);
     float nl=dot(N,uSun);float s=terrSun(vP)*cloudShadow(vP)*shadowAt(vP,N,nl)*(1.-.62*cover*smoothstep(uShR*.75,uShR*1.5,dist));
-    float mir=pad*wField*max(fld,smoothstep(.45,.75,n2.a*.4+n1.g*.6+.10));if(mir>.01){vec3 Nw=normalize(vec3((n3.r-.5)*.02,1.,(n3.g-.5)*.02));N=normalize(mix(N,Nw,mir*.9));alb=mix(alb,mix(alb*vec3(.55,.52,.42),vec3(.040,.045,.028),fld*.62),mir*.80);}float paddy=0.;vec3 c=lit(alb,N,V,ao,s,mix(.75,.35,wSnow),.05+wSnow*.18+wetS*.5+smoothstep(.95,1.,wet)*wGrav*.35+uWet*(.10+.35*(wCob+wDirt*.6)),0.);
+    float mir=pad*wField*max(fld,smoothstep(.45,.75,n2.a*.4+n1.g*.6+.10));if(mir>.01){vec3 Nw=normalize(vec3((n3.r-.5)*.02,1.,(n3.g-.5)*.02));N=normalize(mix(N,Nw,mir*.9));alb=mix(alb,mix(alb*vec3(.55,.52,.42),vec3(.040,.045,.028),fld*.62),mir*.80);}float paddy=0.;vec3 c=lit(alb,N,V,ao,s,mix(.75,.35,wSnow),.05+wSnow*.18+wetS*.5+smoothstep(.95,1.,wet)*wGrav*.35+uWet*(.10+.35*(wCob+wDirt*.6)+rut*.45),0.);
     c+=alb*uSunC*max(uSun.y,.05)*.17*smoothstep(.08,.6,slope)*(1.-s*step(0.,nl))*(1.-uNight); // світло, відбите від землі на стрімкі схили
     if(mir>.01){vec3 R=reflect(-V,N);R.y=abs(R.y);float F2=.05+.95*pow(1.-max(dot(N,V),0.),4.),rw=smoothstep(.25,.6,abs(sin(prow.y*3.6))+(n3.r-.5)*.5);c=mix(c,skyBase(R)*.92,mir*max(F2,fld*.34)*mix(1.,.55,rw*(1.-smoothstep(120.,500.,dist))));}c*=1.-.30*uWet*(1.-wSnow);if(uNight>.02)c+=alb*vec3(1.65,.84,.31)*lt2*uNight*(.45+.9*n3.r);
     if(vP.y<-.2)c*=exp(vP.y*vec3(.35,.16,.12));

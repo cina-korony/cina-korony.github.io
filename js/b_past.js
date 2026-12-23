@@ -1,4 +1,4 @@
-import{L,TS,W1,DK,DK2,GOLD,WH,F,hang,flag,lathe,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=6627e905';import{rng,lerp,hash}from'./util.js?v=6627e905';
+import{L,TS,W1,DK,DK2,GOLD,WH,F,hang,flag,lathe,pipe,rope,steps,ivy,lamp,goods,barrel,crate,sack}from'./kit.js?v=43ff4031';import{rng,lerp,hash}from'./util.js?v=43ff4031';
 // ЕСТРАВЕЛЬ ДО ПОДІЙ (зі слів авторки: замок звався інакше, усе було в італійському стилі).
 // PAST: назва типу → модель, що замінює теперішню на тому самому місці (null — нічого там не стояло).
 // CASTLE_PAST: частини старого замку, той самий запис, що в CASTLE. ADD: додаткові об'єкти [тип,x,y,z,rot,sx,sy].

@@ -1,4 +1,4 @@
-import{MB,L,TS,lathe,prism,pipe,rope,steps,W1,DK,DK2,GOLD,WH}from'./kit.js?v=6627e905';import{rng,lerp,clamp}from'./util.js?v=6627e905';
+import{MB,L,TS,lathe,prism,pipe,rope,steps,W1,DK,DK2,GOLD,WH}from'./kit.js?v=43ff4031';import{rng,lerp,clamp}from'./util.js?v=43ff4031';
 // Набір для кімнат. Одиниці — метри, y=0 — підлога, +z — південь. Шари 32–47 — кімнатний аркуш room_a/room_n
 export const K={OAK:32,MAR:33,RUG:34,BKS:35,POR:36,MAP:37,TAP:38,FLR:39,DMP:40,LOG:41,SLK:42,QLT:43,COA:44,SCR:45,LEA:46,HRB:47};
 // скільки метрів займає один повтор текстури (1 = картинка на весь прямокутник)
@@ -46,7 +46,7 @@ export class RB extends MB{
  // меблі
  table(x,y,z,w,d,h=.78,l=K.OAK,t=W1){this.box(x,y+h-.07,z,w,.07,d,l,t);for(const i of[-1,1])for(const j of[-1,1])this.box(x+i*(w/2-.12),y,z+j*(d/2-.12),.12,h-.07,.12,L.WD,t,{ghost:1});this.box(x,y+.12,z,w-.3,.06,.08,L.WD,t,{ghost:1});return this}
  chair(x,y,z,r=0,s=1,l=K.OAK,t=W1,seat=K.LEA,st=[.7,.25,.2]){this.push(x,y,z,r,s);for(const i of[-1,1])for(const j of[-1,1])this.box(i*.22,0,j*.21,.055,.45,.055,L.WD,t,{ghost:1});this.box(0,.44,0,.52,.06,.50,seat,st,{ghost:1});this.box(0,.5,-.23,.5,.72,.05,l,t,{ghost:1});return this.pop()}
- armchair(x,y,z,r=0,s=1,t=[.55,.16,.14],w=[.7,.6,.5]){this.push(x,y,z,r,s);this.box(0,.12,0,.78,.34,.72,K.LEA,t);this.box(0,.46,.03,.62,.10,.60,K.LEA,t,{ghost:1});this.box(0,.42,-.36,.80,.92,.14,K.LEA,t);for(const e of[-1,1]){this.box(e*.40,.12,.0,.13,.58,.74,K.LEA,t);this.box(e*.40,0,.32,.06,.14,.06,L.WD,w,{ghost:1});this.box(e*.40,0,-.32,.06,.14,.06,L.WD,w,{ghost:1})}return this.pop()}
+ armchair(x,y,z,r=0,s=1,t=[.55,.16,.14],w=[.7,.6,.5],l=K.LEA){this.push(x,y,z,r,s);this.box(0,.12,0,.78,.34,.72,l,t);this.box(0,.46,.03,.62,.10,.60,l,t,{ghost:1});this.box(0,.42,-.36,.80,.92,.14,l,t);for(const e of[-1,1]){this.box(e*.40,.12,.0,.13,.58,.74,l,t);this.box(e*.40,0,.32,.06,.14,.06,L.WD,w,{ghost:1});this.box(e*.40,0,-.32,.06,.14,.06,L.WD,w,{ghost:1})}return this.pop()}
  shelf(x,y,z,w,h,d=.35,l=K.OAK,t=W1,full=K.BKS){this.box(x-w/2,y,z,.05,h,d,l,t,{ghost:1});this.box(x+w/2,y,z,.05,h,d,l,t,{ghost:1});this.box(x,y+h,z,w+.1,.05,d,l,t,{ghost:1});this.box(x,y,z-d/2+.02,w,h,.03,l,t);if(full!=null)this.pic(x,y+.04,z+d/2-.05,w-.05,h-.06,full);return this}
  rug(x,z,w,d,t=W1,y=.012){return this.mat(x,y,z,w,d,K.RUG,t)}
  // гобелен / завіса, що висить на стіні

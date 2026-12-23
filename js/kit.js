@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{rng,lerp,clamp}from'./util.js?v=6627e905';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{rng,lerp,clamp}from'./util.js?v=43ff4031';
 // Шари текстур
 export const L={ST:0,RU:1,PL:2,WD:3,BM:4,SL:5,CL:6,TH:7,TU:8,PV:9,GO:10,WI:11,RD:12,SH:13,DR:14,CT:15,BK:16,BN:17,BJ:18,LM:19,IV:20,RS:21,DS:22,SW:23,CW:24,LA:25,NM:26,HD:27,AW:28,MT:29,MK:30,RL:31};
 export const TS=[4,4.5,5,3,1.4,4,4,4,3.4,5,1,1,3,1,1,3,1,1,1,1,2.2,1,4,3,1.6,1,2,2,1.4,2,1,1];
@@ -57,7 +57,11 @@ export function rope(b,a,c,sag,n=6,w=.05,l=L.BM,t=DK,f){n=b.lod?2:n;let p=a;for(
 // сходи вниз уздовж +z: n сходинок, від висоти h до 0
 export function steps(b,x,y,z,w,h,run,n,l=L.PV,t=W1){n=b.lod?2:n;for(let j=0;j<n;j++)b.box(x,y-.4,z+run*(j+.5)/n,w,h*(n-j)/n+.4,run/n,l,t);return b}
 // плющ на стіні (локально стіна дивиться в +z): нерівна пляма листя
-export function ivy(b,x,y,z,w,h,R,t=W1){if(b.lod){b.q(x,y,z+.1,w*.62,h*.7,L.IV,t);return b}const n=b.fine?4:2;for(let k=0;k<n;k++){const cx=x+(R()-.5)*w*.55,H=h*(.45+.55*R()),W2=w*(.28+.3*R()),m=b.fine?7:4,L0=[],R0=[];for(let j=0;j<=m;j++){const u=j/m,q=W2*(.30+.70*Math.sin(Math.min(1,u*1.25+.12)*2.6))*(1-u*.55)*(.7+.6*R());L0.push([cx-q,y+H*u,z+.07+.05*k+.10*R()]);R0.push([cx+q*(.7+.6*R()),y+H*u,z+.07+.05*k+.10*R()])}for(let j=0;j<m;j++)b.poly([L0[j],R0[j],R0[j+1],L0[j+1]],L.IV,t.map(v=>v*(.8+.4*R())),undefined,[0,.25,.97])}return b}
+// живий край плюща: окремі листки стирчать за межі полотна й звисають нижче
+export function frill(b,L0,R0,H,R,t=W1,o=1){if(b.lod)return;const m=L0.length-1,lf=(p,e,q)=>{const r=(b.fine?.052:.10)*(.7+.7*R()),a=e*(.4+R()*1.2)+(R()-.5)*.8,x=Math.sin(a),y=-Math.cos(a)*.8-.15,o=[p[0]+(R()-.4)*e*r*q,p[1]+(R()-.5)*.10,p[2]+.015+R()*.045],z1=.02+R()*.04,g=.8+.5*R(),c=t.map((v,i)=>v*[.60,.78,.40][i]*g),P=(u,w,z)=>[o[0]+(x*u-y*w)*r,o[1]+(y*u+x*w)*r,o[2]+z];b.poly([P(0,0,0),P(.45,.62,z1),P(1.25,.58,z1),P(2.1,0,.01),P(1.25,-.58,z1),P(.45,-.62,z1)],L.PL,c,undefined,[x*.35,.4,.85])},K=b.fine?Math.max(2,Math.min(8,Math.round(H/m/.13))):1,at=(A,B,u)=>A.map((v,q)=>v+(B[q]-v)*u);
+ for(let j=0;j<m;j++)for(let i=0;i<K;i++){const u=(i+R())/K,A=at(L0[j],L0[j+1],u),B=at(R0[j],R0[j+1],u);lf(A,-1,1);lf(B,1,1);if(b.fine){const p=at(A,B,R());p[2]+=.03;lf(p,R()<.5?-1:1,0)}}for(let i=0;i<(b.fine?8:2)*o;i++)lf(at(L0[m],R0[m],R()),R()<.5?-1:1,1)}
+export function ivy(b,x,y,z,w,h,R,t=W1){if(b.lod){b.q(x,y,z+.1,w*.62,h*.7,L.IV,t);return b}const n=b.fine?4:2;for(let k=0;k<n;k++){const cx=x+(R()-.5)*w*.55,H=h*(.45+.55*R()),W2=w*(.28+.3*R()),m=b.fine?7:4,L0=[],R0=[];for(let j=0;j<=m;j++){const u=j/m,q=W2*(.30+.70*Math.sin(Math.min(1,u*1.25+.12)*2.6))*(1-u*.55)*(.7+.6*R());L0.push([Math.max(x-w*(.50-.06*R()),cx-q),y+H*u,z+.07+.05*k+.10*R()]);R0.push([Math.min(x+w*(.50-.06*R()),cx+q*(.7+.6*R())),y+H*u,z+.07+.05*k+.10*R()])}for(let j=0;j<m;j++)b.poly([L0[j],R0[j],R0[j+1],L0[j+1]],L.IV,t.map(v=>v*(.8+.4*R())),undefined,[0,.25,.97]);
+  frill(b,L0,R0,H,R,t)}return b}
 // ліхтар на гаку, похитується
 export function lamp(b,x,y,z,s=1,l=L.LM,t=W1,c=L.MT){const o=b.spin;b.spin=5;b.cyl(x,y-.72*s,z,.17*s,.21*s,.5*s,b.fine?7:4,l,t,{nt:1});if(!b.lod){b.cone(x,y-.22*s,z,.29*s,.22*s,6,c,DK);b.cyl(x,y-.80*s,z,.20*s,.20*s,.08*s,6,c,DK)}b.spin=o;return b}
 // ряд товару на прилавку: k — клітинка шару MK 0..15 (яблука, зелені, хліб, риба, капуста, сир, виноград, морква, тканини, прянощі, горщики, квіти, яйця, цибуля, чай, апельсини)

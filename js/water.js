@@ -1,16 +1,27 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=6627e905';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,mat}from'./shader.js?v=43ff4031';
 export function waveTex(noise){const N=256,s=noise.image.data,o=new Uint8Array(N*N*4),g=(x,y)=>s[(((y+N)%N)*N+(x+N)%N)*4+1]*.6+s[(((y+N)%N)*N+(x+N)%N)*4+2]*.4;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4;o[i]=128+Math.max(-127,Math.min(127,(g(x+1,y)-g(x-1,y))*3.2));o[i+1]=128+Math.max(-127,Math.min(127,(g(x,y+1)-g(x,y-1))*3.2));o[i+2]=g(x,y);o[i+3]=255}
  const t=new T.DataTexture(o,N,N);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
 // глибина береться зі справжнього дна, тож мілини, коси й острівці з'являються самі
 const FS=(river)=>COMMON+SHADOW+LIGHT+/*glsl*/`
- uniform sampler2D tWave,tHeight;uniform float uSh;in vec3 vP;in vec4 vD;in vec2 vL;out vec4 o;
+ uniform sampler2D tWave,tHeight;uniform float uSh;uniform vec4 uIm,uIr;in vec3 vP;in vec4 vD;in vec2 vL;out vec4 o;
  float hAt(vec2 p){vec2 q=clamp((p+vec2(6400.,4800.))/6.25-.5,vec2(0.),vec2(2046.99,1534.99));ivec2 i=ivec2(q);vec2 f=q-vec2(i);float a=texelFetch(tHeight,i,0).r,b=texelFetch(tHeight,i+ivec2(1,0),0).r,c=texelFetch(tHeight,i+ivec2(0,1),0).r,d=texelFetch(tHeight,i+ivec2(1,1),0).r;return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
  // відбиття берега: промінь іде над мапою висот, ліс додає свою висоту
  vec4 shore(vec3 P,vec3 R,float t,float q,const int n){if(uSh<.05)return vec4(0.);q=pow(q,1./uSh);int m=int(ceil(float(n)*uSh));R.y=max(R.y,.02);float k=0.,sw=.055;if(n<10){sw=.24;t*=mix(1.,q,h12(floor(gl_FragCoord.xy))*.55);}// річка й море крокують рідко: край відбиття м'який; озеро — часто, без зерна
-  vec2 hu=vec2(0.);float hh=0.;for(int i=0;i<n;i++){if(i>=m)break;vec3 e3=P+R*t;vec2 u=wuv(e3.xz);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)break;float h=texelFetch(tHeight,ivec2(u*vec2(2048.,1536.)),0).r+textureLod(tA,u,0.).z*9.;float e=smoothstep(-.04*t,sw*t,h-e3.y);if(e>k){k=e;hu=u;hh=h;if(e>.98)break;}t*=q;}
-  if(k<.01)return vec4(0.);vec4 A=textureLod(tA,hu,0.);vec2 nx=A.xy*2.-1.;vec3 N=vec3(nx.x,sqrt(max(.05,1.-dot(nx,nx))),nx.y);float sl=1.-N.y;vec3 a=mix(vec3(.085,.115,.035),vec3(.15,.14,.125),smoothstep(.14,.3,sl));a=mix(a,vec3(.030,.046,.020),smoothstep(.15,.6,A.z));a=mix(a,vec3(.75,.80,.88),smoothstep(380.,480.,hh)*smoothstep(.5,.3,sl));
+  vec2 hu=vec2(0.);float hh=0.;for(int i=0;i<n;i++){if(i>=m)break;vec3 e3=P+R*t;vec2 u=wuv(e3.xz);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)break;float tz=textureLod(tA,u,0.).z*9.,h=texelFetch(tHeight,ivec2(u*vec2(2048.,1536.)),0).r+tz;if(n>10&&abs(h-e3.y)<.09*t+4.)h=hAt(e3.xz)+tz;float e=smoothstep(-.04*t,sw*t,h-e3.y);if(e>k){k=e;hu=u;hh=h;if(e>.98)break;}t*=q;}
+  if(k<.01)return vec4(0.);vec4 A=textureLod(tA,hu,0.);vec2 nx=A.xy*2.-1.;vec3 N=vec3(nx.x,sqrt(max(.05,1.-dot(nx,nx))),nx.y);float sl=1.-N.y;vec3 a=mix(vec3(.085,.115,.035),vec3(.15,.14,.125),smoothstep(.14,.3,sl));a=mix(a,vec3(.030,.046,.020),smoothstep(.15,.6,A.z));float rg=textureLod(tB,hu,0.).y,na=smoothstep(.25,.4,rg)*smoothstep(.75,.6,rg),hi=smoothstep(.75,.9,rg),sn=mix(mix(420.,620.,na),520.,hi);a=mix(a,vec3(.75,.80,.88),smoothstep(sn-50.,sn+70.,hh)*smoothstep(.5,.3,sl));
   float hz=uSun.x>0.?textureLod(tLight,hu,0.).g:textureLod(tLight,hu,0.).b,e=atan(uSun.y,length(uSun.xz))/1.5708*1.6;return vec4(a*(uSunC*max(dot(N,uSun),0.)*smoothstep(hz-.02,hz+.035,e)+uAmbS*.8),k);}
+ // намальовані відбиття: павільйон-лотос на озері та червоні ворота в морі. Промінь міряємо до осі чи площини, тож це коштує кілька дій
+ float bx(vec2 p,vec2 c,vec2 h,float s){vec2 q=abs(p-c)-h;return smoothstep(s,-s,max(q.x,q.y));}
+ vec4 lotusR(vec3 P,vec3 R){vec2 C=uIm.xz-P.xz;float t=dot(C,R.xz)/max(dot(R.xz,R.xz),1e-4);if(t<2.)return vec4(0.);vec2 q=P.xz+R.xz*t-uIm.xz;float x=length(q)*sign(q.x*R.z-q.y*R.x),ax=abs(x),y=P.y+R.y*t-uIm.y,s=.25+t*.004;
+  vec3 am=uSunC*max(uSun.y,.05)*.55+uAmbS*.9,c=vec3(0.);float a=0.,m;
+  m=bx(vec2(x,y),vec2(0.,4.6),vec2(7.6,2.5),s);c=mix(c,vec3(.34,.05,.03)*am+vec3(2.4,1.15,.36)*uNight*step(.35,fract(x*.42+.2)),m);a=max(a,m);
+  for(int i=0;i<3;i++){float f=float(i),w=mix(10.6,4.6,f*.5),yy=6.6+f*3.1;m=bx(vec2(x,y),vec2(0.,yy+1.6),vec2(w*.52,1.3),s);c=mix(c,vec3(.32,.05,.03)*am+vec3(2.0,.95,.30)*uNight*step(.4,fract(x*.6)),m);a=max(a,m);float r=w-(y-yy)*2.6;m=smoothstep(-s,s,r-ax)*smoothstep(yy-s,yy+s,y+ax*ax*.004)*smoothstep(yy+1.5+s,yy+1.5-s,y);c=mix(c,vec3(.045,.10,.075)*am,m);a=max(a,m);}
+  m=smoothstep(s,-s,ax-max(.0,(19.6-y)*.35))*step(14.4,y);c=mix(c,vec3(.75,.50,.16)*am,m);a=max(a,m);
+  float pt=mix(1.2,5.2,pow(abs(cos(x*.42)),.7))*mix(1.,.82,smoothstep(8.,19.,ax));m=smoothstep(s*1.6,-s*1.6,y-pt)*smoothstep(18.6+s+y*.45,17.6-s+y*.45,ax);c=mix(c,mix(vec3(.86,.62,.36),vec3(.90,.34,.26),smoothstep(.5,4.6,y))*(am*.95+vec3(.10,.05,.03)*uNight),m);return vec4(c,max(a,m));}
+ vec4 toriiR(vec3 P,vec3 R){vec2 n=vec2(sin(uIr.w),cos(uIr.w)),e=vec2(n.y,-n.x),D=uIr.xy-P.xz;float dn=dot(R.xz,n),t=dot(D,n)/(abs(dn)<.03?.03*(dn<0.?-1.:1.):dn);if(t<1.||t>900.)return vec4(0.);float x=dot(P.xz+R.xz*t-uIr.xy,e)/uIr.z,y=(P.y+R.y*t+3.)/uIr.z,s=.04+t*.0008;
+  float ax=abs(x),a=bx(vec2(ax+y*.023,y),vec2(2.6,2.9),vec2(.29,3.1),s);a=max(a,bx(vec2(ax,y),vec2(0.,4.35),vec2(3.25,.2),s));a=max(a,bx(vec2(ax,y),vec2(0.,5.1),vec2(.2,.6),s));float up=ax*ax*.022,k=bx(vec2(ax,y-up),vec2(0.,6.42),vec2(3.95,.13),s);a=max(a,bx(vec2(ax,y-up),vec2(0.,6.05),vec2(3.75,.26),s));
+  vec3 am=uSunC*max(uSun.y,.05)*.5+uAmbS*.85;return vec4(mix(vec3(.48,.07,.035),vec3(.03),k)*am,max(a,k));}
  vec3 wv(vec2 p,float d){float f1=1.-smoothstep(150.,900.,d),f2=1.-smoothstep(900.,5000.,d);
   vec2 a=texture(tWave,p/9.+uTime*vec2(.021,.013)).xy+texture(tWave,p.yx/14.-uTime*vec2(.015,.018)).xy-1.004;vec2 b=texture(tWave,p/57.+uTime*vec2(.0052,-.0043)).xy+texture(tWave,p.yx/83.-uTime*vec2(.0047,.0036)).xy-1.004;vec2 c=texture(tWave,p/430.+uTime*vec2(.0009,.0013)).xy-.502;
   vec2 n=a*.5*f1+b*.42*f2+c*.5;return vec3(n.x,1.,n.y);}
@@ -33,6 +44,7 @@ const FS=(river)=>COMMON+SHADOW+LIGHT+/*glsl*/`
   float up=max(dot(N,V),.0);vec3 R=reflect(-V,N);R.y=abs(R.y);float F=.02+.98*pow(1.-up,5.);F=min(F,${river?'mix(.62,.86,lk)':'.85'});
   vec3 refl=skyBase(R);vec2 cq=vP.xz+R.xz/max(R.y,.12)*1500.;float cl=texture(tNoise,cq/9000.+uTime*.0006).r;refl=mix(refl,uSunC*.16+uAmbS*.9,smoothstep(.5,.75,cl)*.55*uCloud);
   ${river?'if(d<1600.){vec4 m=lk>.5?shore(vP,normalize(reflect(-V,normalize(N*vec3(.30,1.,.30)))),8.,1.36,17):shore(vP,normalize(reflect(-V,normalize(N*vec3(.45,1.,.45)))),6.,1.62,8);refl=mix(refl,m.rgb,m.a*(1.-.6*rap));}':'if(sh<95.&&sh>0.&&d<900.){vec4 m=shore(vP,normalize(reflect(-V,normalize(N*vec3(.4,1.,.4)))),12.,1.7,6);refl=mix(refl,m.rgb,m.a*.8);}'}
+  ${river?'if(lk>.5&&uIm.w>.5&&distance(vP.xz,uIm.xz)<260.){vec4 m=lotusR(vP,normalize(reflect(-V,normalize(N*vec3(.8,1.,.8)))));refl=mix(refl,m.rgb,m.a*.92);}':'if(uIr.z>.1&&d<1200.&&distance(vP.xz,uIr.xy)<420.){vec4 m=toriiR(vP,normalize(reflect(-V,normalize(N*vec3(.55,1.,.55)))));refl=mix(refl,m.rgb,m.a*.9);}'}
   // колір товщі: північ сіро-зелена, південь нефритова, схід бірюзова
   vec3 deep=mix(vec3(.012,.030,.034),vec3(.010,.044,.040),nan),shal=mix(vec3(.060,.088,.066),vec3(.055,.135,.095),nan);deep=mix(deep,vec3(.008,.036,.048),hin);shal=mix(shal,vec3(.050,.135,.125),hin);
   ${river?'float dep=1.-exp(-dp*.85);':'deep*=vec3(.8,1.,1.12);shal*=vec3(.85,1.1,1.15);float dep=1.-exp(-dp*.17);dep=max(dep,smoothstep(40.,106.,sh));'}
@@ -58,7 +70,7 @@ export const falls=[];// [x,y,z,висота] порогів, вищих за д
 export class Water{
  constructor(W,noise,scene){const tw=waveTex(noise),pos=[],ix=[],S=96,R=[];let r=2;while(r<70000){R.push(r);r*=r<300?1.13:1.28}
   pos.push(0,0,0);R.forEach(q=>{for(let k=0;k<S;k++){const a=k/S*6.28318;pos.push(Math.cos(a)*q,0,Math.sin(a)*q)}});for(let k=0;k<S;k++)ix.push(0,1+(k+1)%S,1+k);for(let j=0;j<R.length-1;j++)for(let k=0;k<S;k++){const a=1+j*S+k,b=1+j*S+(k+1)%S;ix.push(a,b,a+S,b,b+S,a+S)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(ix);const un=this.un={tWave:{value:tw},tHeight:U.tHeight,uSh:{value:1}};// uSh — частка кроків відбиття берега, ставить rocks.js за якістю
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(ix);const lo=W.lakes.find(l=>l.id=='lotus'),tb=W.inst?.torii?.torii_b,un=this.un={tWave:{value:tw},tHeight:U.tHeight,uSh:{value:1},uIm:{value:lo?new T.Vector4(lo.x,lo.y,lo.z,1):new T.Vector4()},uIr:{value:tb?new T.Vector4(tb[0],tb[2],3.2,tb[3]):new T.Vector4()}};// uSh — частка кроків відбиття берега, ставить rocks.js за якістю
 
   this.sea=new T.Mesh(g,mat({transparent:true,depthWrite:true,uniforms:un,vertexShader:COMMON+`out vec3 vP;out vec4 vD;out vec2 vL;void main(){vL=vec2(0.);vec3 p=position+vec3(uCam.x,0.,uCam.z);float d=length(position.xz);float a=1.-smoothstep(60.,700.,d);p.y=a*(sin(p.x*.071+uTime*.9)*.16+sin(p.z*.093-uTime*1.1+p.x*.03)*.13);vP=p;vD=vec4(0.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,fragmentShader:FS(false)}));
   this.sea.frustumCulled=false;this.sea.renderOrder=5;scene.add(this.sea);
