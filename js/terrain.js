@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=9cb16c5a';import{clamp,lerp,ss}from'./util.js?v=9cb16c5a';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,SHADOW,LIGHT,CITY,mat}from'./shader.js?v=ad0535cd';import{clamp,lerp,ss}from'./util.js?v=ad0535cd';
 export const N=2048,M=1536,C=6.25,GG='1.75'; // GG: яскравість землі відносно дерев і будинків
 // Клапті полів, спільні для землі, трави й посадок (JS-двійник нижче). Великі блоки мають свій напрям і розмір ділянок, межі м'яко вигнуті
 // рисові тераси на схилах півдня: x,z,півосі,висота сходинки. Ті самі зони, що terraces у tools/geo.mjs
@@ -113,16 +113,18 @@ export class Terrain{
      float orch=(1.-smoothstep(uOrch.z*.6,uOrch.z,distance(P,uOrch.xy)))*nan;
      // польова стежка вздовж деяких меж
      float pth=smoothstep(1.5,.4,abs(F.be-2.1+ed*.4))*step(.45,F.b)*wField*.8;L(3,pth,P,.17,vec3(.66,.64,.62));w-=pth;
-     if(orch>.4){float hb=fract(F.b*5.3)*.72+r*.28;vec3 cc=hb<.30?vec3(.225,.110,.175):hb<.55?vec3(.300,.200,.240):hb<.76?vec3(.165,.120,.215):vec3(.330,.300,.265);cc=mix(cc,vec3(.34,.30,.27),smoothstep(.52,.70,n3.r*.6+n2.b*.4)*.6);cc=mix(cc*1.45,vec3(.10,.125,.05),.10+.42*smoothstep(.52,.34,n3.g*.6+n2.r*.4));LM(11,wf*.86,q,.14,cc*ton);w+=wf*.14;}
+     if(orch>.4){float hb=fract(F.b*5.3)*.72+r*.28;vec3 cc=hb<.30?vec3(.300,.070,.205):hb<.55?vec3(.385,.170,.265):hb<.76?vec3(.190,.095,.330):vec3(.400,.330,.330);cc=mix(cc,cc*1.25+.05,smoothstep(.52,.70,n3.r*.6+n2.b*.4)*.6);/* ряди квітів і зелені міжряддя */float rw=mix(.62,smoothstep(.30,.62,.5+.5*sin(q.y*1.75+n3.g*1.4)),smoothstep(260.,110.,dist));cc=mix(vec3(.070,.110,.040),cc*1.42,clamp(rw*(.80+.45*smoothstep(.34,.52,n3.g*.6+n2.r*.4)),0.,1.));LM(11,wf*.86,q,.14,cc*ton);w+=wf*.14;}
      else if(so){float rs=hin>.5?.62:.70;if(r<rs){pad=smoothstep(.028,.010,slope)*smoothstep(1.2,2.4,F.e+ed*.5);L(11,wf,q,.16,mix(vec3(.62,.86,.50),vec3(1.05,1.10,.52),vr)*ton);prow=q;}else if(r<.84)L(9,wf,q,.16,vec3(.56,.60,.44)*ton);else if(r<.93)L(10,wf,q,.12,vec3(.70,.66,.62));else L(11,wf,q,.13,vec3(.66,.80,.52)*ton);}
      else{if(r<.18)L(9,wf,q,.15,vec3(.50,.52,.72)*ton);else if(r<.30)L(9,wf,q,.15,vec3(.47,.46,.56)*(.84+.32*vr)*ton);else if(r<.50)L(10,wf,q,.12,vec3(.80,.72,.64)*ton);else if(r<.64)L(11,wf,q,.13,vec3(.74,.66,.60)*ton);else if(r<.660)LM(11,wf,q,.13,vec3(.118,.084,.132)*ton);else if(r<.84){L(1,wf,P,.16,vec3(.70,.66,.60)*ton);}else{L(0,wf,P,.18,vec3(.62,.62,.50)*ton);}
       }
      gx=sg;gy=sh;w-=wf;}wF=min(wF,max(w,0.));}
     L(2,wF,P,.13,mix(mix(vec3(1.),vec3(.66,1.35,.85),smoothstep(.42,.62,n2.b*.6+n3.r*.4)*.85),vec3(1.05,1.08,.85),nan*.6));w=max(w-wF,0.);
     float dry,tall,hea;vec3 gt=meadow(n1,n2,n3,nan,hin,h,forest,alp,dry,tall,hea);gt=mix(gt,gt*vec3(1.10,1.02,.80),tall*.5)*mix(.90,.62+.76*n3.r*.6+.44*n3.a*.7,.55+.35*smoothstep(80.,400.,dist));
+    float mw=max(w,0.);
     if(w>.02&&nearK>.01){vec2 g0=gx,g1=gy;mat2 R=mat2(.80,.60,-.60,.80);vec2 q=R*P;gx=R*gx;gy=R*gy;vec3 b=textureGrad(tGA,vec3(q*.043,0.),gx*.043,gy*.043).rgb;gt*=mix(1.,clamp(dot(b*b,vec3(.3,.6,.1))/dot(uMean[0],vec3(.3,.6,.1)),.45,1.8),.55*nearK);gx=g0;gy=g1;}
     L(0,w*(1.-dry),P,.19,gt);L(1,w*dry,P,.17,gt*vec3(1.0,.92,.80));
     vec3 alb=aA/max(aW,.001);vec3 dn=aN/max(aW,.001);
+    {float od=(1.-smoothstep(170.,320.,distance(P,uOrch.xy)))*nan*(1.-forest)*min(mw,1.);if(od>.01){vec4 n5=texture(tNoise,P/6.1);float a=smoothstep(.47,.66,n3.b*.50+n2.g*.50+(n3.r-.5)*.30)*(.22+.95*smoothstep(.45,.60,n5.g*.6+n5.r*.4));alb=mix(alb,(n2.a>.5?vec3(.30,.105,.235):vec3(.235,.150,.330))*(.55+.9*n3.a),a*od*.66*smoothstep(8.,60.,dist));}} // дикі орхідеї купинами в траві
     // макро-варіація і деталь здалеку
     alb*=(.74+.46*n1.a)*GG;if(nearK<1.)alb*=mix(1.,.62+.76*n3.r*.6+.3*n2.a,(1.-nearK)*(.35+.25*wRock));
     float cover=smoothstep(.12,.6,forest)*(1.-field);vec3 can=mix(vec3(.030,.044,.024),vec3(.052,.068,.024),nan);can=mix(can,vec3(.045,.055,.030),hin);can*=.7+.8*n3.g;

@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,LIGHT,SHADOW,mat}from'./shader.js?v=9cb16c5a';import{clamp,lerp,ss}from'./util.js?v=9cb16c5a';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,LIGHT,SHADOW,mat}from'./shader.js?v=ad0535cd';import{clamp,lerp,ss}from'./util.js?v=ad0535cd';
 // ЛЮДИ. Тут само спільне ядро живих фігур: збирач сітки Rig, запечені кістки Bones, пакет екземплярів Herd.
 // Анімація: кожен кліп — F кадрів матриць кісток у текстурі; шейдер бере потрібний рядок і плавно змішує кадри. CPU дає лише місце, кліп і фазу.
 const{sin,cos,abs,max,min,hypot,atan2,acos,floor,sqrt}=Math;export const PI=Math.PI,TAU=PI*2,F=32,BH=1008;

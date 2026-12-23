@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=9cb16c5a';import{clamp}from'./util.js?v=9cb16c5a';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U}from'./shader.js?v=ad0535cd';import{clamp}from'./util.js?v=ad0535cd';
 // радіуси двох каскадів залежно від висоти
 // (сходинками по 15 %, щоб сітка тіней не повзла разом із рельєфом під нами)
 const st=(v,b)=>b*Math.pow(1.15,Math.round(Math.log(v/b)/Math.log(1.15)));

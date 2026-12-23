@@ -1,4 +1,4 @@
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=9cb16c5a';
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';import{U,COMMON,mat}from'./shader.js?v=ad0535cd';
 // Обʼємні хмари. Марш променем дорогий, тож малюємо купол неба в текстуру шматками (по одному за кадр)
 // і плавно переходимо від попереднього повного купола до нового; рух камери компенсує перепроєкція.
 const F3=(a,b)=>{const m=new T.Mesh(a,b);m.frustumCulled=false;return m};
